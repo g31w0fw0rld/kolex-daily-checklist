@@ -38,34 +38,84 @@
     // ------------------------------------------------------------------
     // Idioma
     // ------------------------------------------------------------------
-    // Español o inglés, por navigator.languages. No por el `lang` del
-    // documento: refleja la interfaz del sitio (que va en inglés aunque la
-    // cuenta esté en es-MX), no la preferencia de quien lo usa.
+    // Los idiomas de Kolex, en Settings → General → Language (leídos de su
+    // menú el 2026-12-17): en-US, de-DE, zh-CN, ar-SA, hi-IN, id-ID, pt-BR,
+    // ru-RU, th-TH, es-ES, es-MX («Mexicano»), fr-FR e it-IT. Trece entradas y
+    // doce bloques, porque es-ES y es-MX leen el mismo. Francés, italiano y
+    // mexicano no tienen fichero de traducción en el CDN de Kolex y el sitio
+    // les enseña su interfaz en inglés, pero quien los elige pidió ese idioma.
+    //
+    // Primero el idioma que elegiste en Kolex: la app lo guarda en
+    // `localStorage.i18nextLng` (es-ES con «Español»). No el `lang` del
+    // documento, que se queda en «en» elijas el que elijas. Si no hay nada
+    // guardado o no es uno de los doce, el primero de tu navegador que lo sea.
+    // Se lee al cargar: si cambias el idioma de Kolex, el panel lo sigue en
+    // cuanto recargas la página.
+    const IDIOMAS = ['es', 'en', 'de', 'fr', 'it', 'pt', 'ru', 'zh', 'ar', 'hi', 'id', 'th'];
+
+    function idiomaDe(codigo) {
+        const base = String(codigo || '').toLowerCase().split(/[-_]/)[0];
+        return IDIOMAS.indexOf(base) >= 0 ? base : null;
+    }
+
     function detectLang() {
+        let delSitio = null;
+        try { delSitio = idiomaDe(localStorage.getItem('i18nextLng')); } catch (e) { /* sin almacén */ }
+        if (delSitio) return delSitio;
         const langs = navigator.languages && navigator.languages.length
             ? navigator.languages
             : [navigator.language || 'en'];
-        return langs.some((l) => /^es\b/i.test(String(l))) ? 'es' : 'en';
+        for (let i = 0; i < langs.length; i++) {
+            const x = idiomaDe(langs[i]);
+            if (x) return x;
+        }
+        return 'en';
     }
 
     const LANG = detectLang();
-    const LOCALE = LANG === 'es' ? 'es-MX' : 'en-US';
+    // Las cifras y las horas, al modo de cada idioma. El español va como en
+    // México («10:00 p.m.»). El árabe, con las cifras 0-9 y no las
+    // arábigo-índicas que Intl le da por defecto: así cuadran con las cifras
+    // que no pasan por Intl (las de las duraciones). Kolex en árabe no se ha
+    // visto.
+    const LOCALES = {
+        es: 'es-MX', en: 'en-US', de: 'de-DE', fr: 'fr-FR', it: 'it-IT', pt: 'pt-BR',
+        ru: 'ru-RU', zh: 'zh-CN', ar: 'ar-u-nu-latn', hi: 'hi-IN', id: 'id-ID', th: 'th-TH',
+    };
+    const LOCALE = LOCALES[LANG] || 'en-US';
+    const RTL = LANG === 'ar';
 
+    // Los textos del sitio que se citan aquí —«Claim Reward», «Quest complete»,
+    // Quests → Daily— van en inglés en los doce bloques, porque así los enseña
+    // Kolex en sus 13 idiomas (visto el 2026-12-17 con «Español»). Sus
+    // componentes los piden con claves que no existen en ningún fichero de
+    // traducción (`label-claim_reward`, `label-quest_complete`; los diez
+    // ficheros, en cdn.kolex.gg/translations/kolex/web/<código>.json, solo traen
+    // claves con guion bajo), así que la app cae siempre al texto en inglés; y
+    // «Quests» (`header_quests`) dice «Quests» en los diez. Si un día aparecen
+    // traducidos en pantalla, se citan como salgan, no traducidos por nuestra
+    // cuenta. Lo que sí llega traducido son los títulos de las misiones, que los
+    // manda el servidor: por eso el nombre del Daily Login es `{login}`, el
+    // título leído (ver nombreLogin() y tituloLogin()).
+    //
+    // Las claves son las mismas en los doce bloques, traducidas desde el
+    // español, sin caer al inglés: lo comprueba docs/prueba-jsdom.js.
     const I18N = {
         es: {
             title: 'Kolex · hoy',
-            summary: 'Daily Login {v}/{c}',
+            summary: '{login} {v}/{c}',
             resetAt: 'Reinicio a las {h} · en {r}',
+            durM: '{m} min', durH: '{h} h', durHM: '{h} h {m} min',
             pending: 'Pendiente',
             claim: 'Reclámalo',
             spin: 'Tirada gratis',
             spinReady: '¡Lista!',
             spinIn: 'en {r}',
-            noCats: 'Aún no he visto ninguna categoría con Daily Login. Entra en una categoría con misiones y el panel la apunta.',
-            bandOne: 'Día nuevo en Kolex: te falta el Daily Login en 1 categoría.',
-            bandMany: 'Día nuevo en Kolex: te falta el Daily Login en {n} categorías.',
+            noCats: 'Aún no he visto ninguna categoría con «{login}». Entra en una categoría con misiones y el panel la apunta.',
+            bandOne: 'Día nuevo en Kolex: te falta cobrar «{login}» en 1 categoría.',
+            bandMany: 'Día nuevo en Kolex: te falta cobrar «{login}» en {n} categorías.',
             bandClose: 'Pulsa para darlo por visto.',
-            dialog: 'Kolex: empezó el día nuevo ({h}). Te falta reclamar el Daily Login en: {lista}.',
+            dialog: 'Kolex: empezó el día nuevo ({h}). Te falta cobrar «{login}» en: {lista}.',
             alertOn: 'Avisarme al reinicio ({h})',
             move: 'Mover el panel a otra esquina',
             info: 'Saber más',
@@ -74,7 +124,7 @@
             refreshDone: 'Leído ahora.',
             refreshMissing: 'Sin leer: {lista}. Ábrelas, o pulsa ↻ en la portada o en Quests.',
             refreshNoApp: 'No encuentro la memoria de la app de Kolex en esta página. Abre una categoría y el panel la lee al entrar.',
-            tipSummary: 'Daily Login cobrados hoy, de las categorías que lo tienen. El día de Kolex va de 00:00 a 00:00 UTC: las {h} en tu hora.',
+            tipSummary: 'Categorías que ya cobraron hoy «{login}», de las que lo tienen. El día de Kolex va de {corte} a {corte} UTC: las {h} en tu hora.',
             tipAlert: 'A la hora del reinicio, si tienes Kolex abierto en alguna pestaña, el panel te avisa con un diálogo, una marca en el título de la pestaña y una banda aquí. Si la pestaña está en segundo plano, el diálogo espera a que vuelvas. Con varias pestañas abiertas, el diálogo sale una sola vez.',
             tipDone: 'Cobrado hoy a las {h}: {p}.',
             tipClaim: 'Listo para cobrar: {p}. Pulsa la fila para ir a la categoría; ahí el sitio te ofrece «Claim Reward».',
@@ -87,20 +137,20 @@
             tipSpinReady: 'Tienes una tirada gratis en la ruleta. Pulsa la fila para ir a ella.',
             tipSpinIn: 'La próxima tirada gratis llega a las {h} (vuelve 30 minutos después de la anterior).',
             tipSpinUnknown: 'El panel aún no sabe cuándo te toca: lo sabe en cuanto Kolex carga la ruleta, que es de la categoría Counter-Strike. Pulsa la fila para ir a ella.',
-            tipExtra: 'Misión {periodo} completada y sin cobrar: {p}. Cóbrala en Quests de {cat} o en el aviso «Quest complete» del sitio. Pulsa la fila para ir a la categoría.',
+            tipExtra: 'Misión completada y sin cobrar ({periodo}): {p}. Cóbrala en Quests de {cat} o en el aviso «Quest complete» del sitio. Pulsa la fila para ir a la categoría.',
             daily: 'diaria', weekly: 'semanal', monthly: 'mensual', achievements: 'de logros',
             pack1: '1 sobre', packN: '{n} sobres', card1: '1 carta', cardN: '{n} cartas',
             infoTitle: 'Kolex Daily Checklist',
             infoName: 'Nombre:', infoVersion: 'Versión:', infoAuthor: 'Autor:', infoGitHub: 'GitHub:',
             infoDescription: 'Descripción',
-            infoDescriptionText: 'Kolex paga un Daily Login en cada categoría que tiene misiones —al escribir esto, Counter-Strike, Kings League y Esports World Cup—, cada una en su moneda, y hay que reclamarlo a mano entrando en ella. Además, cada día cobrado suma para la racha semanal y la mensual de esa categoría, que son las misiones que más pagan: saltarte un día puede dejarte sin ellas. Este panel te dice, en cualquier página de Kolex, cuáles te faltan hoy, cuándo vuelve la tirada gratis de la ruleta y cuánto queda para el reinicio, y te avisa cuando empieza el día nuevo.',
+            infoDescriptionText: 'Kolex paga una misión diaria por entrar —«{login}»— en cada categoría que tiene misiones (al escribir esto, Counter-Strike, Kings League y Esports World Cup), cada una en su moneda, y hay que reclamarla a mano entrando en ella. Además, cada día cobrado suma para la racha semanal y la mensual de esa categoría, que son las misiones que más pagan: saltarte un día puede dejarte sin ellas. Este panel te dice, en cualquier página de Kolex, cuáles te faltan hoy, cuándo vuelve la tirada gratis de la ruleta y cuánto queda para el reinicio, y te avisa cuando empieza el día nuevo.',
             infoHow: 'Cómo funciona',
-            mDia: 'El día de Kolex empieza a las 00:00 UTC —las {h} en tu hora— en todas las categorías. A esa hora las misiones diarias vuelven a cero y el Daily Login se puede cobrar otra vez.',
+            mDia: 'El día de Kolex empieza a las {corte} UTC —las {h} en tu hora—. A esa hora las misiones diarias vuelven a cero y «{login}» se puede cobrar otra vez. La cuenta atrás que enseña el sitio en Quests → Daily llega a cero antes, a las 00:00 UTC, pero hasta las {corte} las misiones siguen como las dejaste.',
             mLectura: 'El panel no pide nada por su cuenta: lee lo que la propia app de Kolex ya tiene en memoria para pintar sus páginas, y se entera en el acto de lo que cambia —un cobro, un giro de la ruleta, una misión que se completa—. Al abrir Kolex, la app solo carga la categoría en la que estás; de las demás, el panel se queda con lo último que leyó, y tras el reinicio las da por «Pendiente» hasta que las abres o pulsas ↻.',
             mRefresco: 'El botón ↻ le pide a la app que vuelva a pedir tus misiones y la ruleta, como haría al volver a entrar. Si alguna categoría no está en su memoria y estás en la portada o en Quests, la abre con su botón de la barra lateral, una tras otra, y al acabar te devuelve a la que tenías: verás el sitio cambiar de categoría un momento. En otras páginas no lo hace, porque cambiar de categoría puede sacarte de donde estás, y te dice cuáles quedaron sin leer. Solo funciona cuando lo pulsas: nada lo repite solo.',
             mCobro: 'Nunca reclama ni gira por ti. Pulsar una fila solo te lleva a la categoría o a la ruleta; el «Claim Reward» lo pulsas tú. Los términos de Kolex prohíben usar bots o scripts en el sitio y «cultivar» recompensas, y este panel se queda del lado de avisar.',
             mRacha: 'Al pasar el ratón por una categoría ves cómo va su racha: los días cobrados esta semana y este mes, el premio de cada racha y si todavía puedes completarla.',
-            mRuleta: 'La tirada gratis de la ruleta vuelve 30 minutos después de la anterior. El panel lo sabe en cuanto lo sabe la app: al cargar la ruleta, que es de la categoría Counter-Strike, y justo después de cada giro.',
+            mRuleta: 'La tirada gratis de la ruleta vuelve 30 minutos después de la anterior. El panel lo sabe en cuanto lo sabe la app: al cargar la ruleta, que es de la categoría Counter-Strike, y justo después de cada giro. Pulsar su fila te lleva primero a Counter-Strike y después a la ruleta: Kolex solo la ofrece con esa categoría activa.',
             mAviso: 'El aviso necesita una pestaña de Kolex abierta: un script del navegador no puede despertar a una página cerrada. Si la pestaña está en segundo plano, ves la marca en su título y el diálogo sale al volver.',
             infoPrivacy: 'Privacidad',
             infoPrivacyText: 'Tus ajustes —esquina del panel, el aviso— y lo último leído de cada categoría se guardan solo en tu navegador. El script no hace peticiones propias ni toca tu sesión: lee lo que Kolex ya descarga, y el ↻ solo le pide a la propia app que repita sus consultas. No hay terceros y no se envía nada al autor del script.',
@@ -108,18 +158,19 @@
         },
         en: {
             title: 'Kolex · today',
-            summary: 'Daily Login {v}/{c}',
+            summary: '{login} {v}/{c}',
             resetAt: 'Reset at {h} · in {r}',
+            durM: '{m} min', durH: '{h} h', durHM: '{h} h {m} min',
             pending: 'Pending',
             claim: 'Claim it',
             spin: 'Free spin',
             spinReady: 'Ready!',
             spinIn: 'in {r}',
-            noCats: 'No category with a Daily Login seen yet. Open a category with quests and the panel will note it.',
-            bandOne: 'New day on Kolex: 1 category still owes you its Daily Login.',
-            bandMany: 'New day on Kolex: {n} categories still owe you their Daily Login.',
+            noCats: 'No category with «{login}» seen yet. Open a category with quests and the panel will note it.',
+            bandOne: 'New day on Kolex: «{login}» still to claim in 1 category.',
+            bandMany: 'New day on Kolex: «{login}» still to claim in {n} categories.',
             bandClose: 'Click to mark it as seen.',
-            dialog: 'Kolex: the new day has started ({h}). Daily Login still to claim in: {lista}.',
+            dialog: 'Kolex: the new day has started ({h}). «{login}» still to claim in: {lista}.',
             alertOn: 'Warn me at the reset ({h})',
             move: 'Move the panel to another corner',
             info: 'Learn more',
@@ -128,7 +179,7 @@
             refreshDone: 'Read just now.',
             refreshMissing: 'Not read: {lista}. Open them, or press ↻ on the home page or in Quests.',
             refreshNoApp: 'I cannot find the Kolex app’s memory on this page. Open a category and the panel reads it when you get there.',
-            tipSummary: 'Daily Logins claimed today, out of the categories that have one. The Kolex day runs from 00:00 to 00:00 UTC: {h} your time.',
+            tipSummary: 'Categories that have claimed «{login}» today, out of those that have it. The Kolex day runs from {corte} to {corte} UTC: {h} your time.',
             tipAlert: 'At the reset, if Kolex is open in any tab, the panel warns you with a dialog, a mark on the tab title and a band here. If the tab is in the background, the dialog waits until you come back. With several tabs open, the dialog shows only once.',
             tipDone: 'Claimed today at {h}: {p}.',
             tipClaim: 'Ready to claim: {p}. Click the row to go to the category; the site offers you «Claim Reward» there.',
@@ -141,30 +192,704 @@
             tipSpinReady: 'You have a free spin on the wheel. Click the row to go to it.',
             tipSpinIn: 'The next free spin arrives at {h} (it comes back 30 minutes after the previous one).',
             tipSpinUnknown: 'The panel does not know yet when it is your turn: it finds out as soon as Kolex loads the wheel, which belongs to the Counter-Strike category. Click the row to go to it.',
-            tipExtra: 'Finished {periodo} quest, not claimed yet: {p}. Claim it in the Quests of {cat} or on the site’s «Quest complete» popup. Click the row to go to the category.',
+            tipExtra: 'Quest finished and not claimed yet ({periodo}): {p}. Claim it in the Quests of {cat} or on the site’s «Quest complete» popup. Click the row to go to the category.',
             daily: 'daily', weekly: 'weekly', monthly: 'monthly', achievements: 'achievement',
             pack1: '1 pack', packN: '{n} packs', card1: '1 card', cardN: '{n} cards',
             infoTitle: 'Kolex Daily Checklist',
             infoName: 'Name:', infoVersion: 'Version:', infoAuthor: 'Author:', infoGitHub: 'GitHub:',
             infoDescription: 'Description',
-            infoDescriptionText: 'Kolex pays a Daily Login in every category that has quests —at the time of writing, Counter-Strike, Kings League and Esports World Cup—, each in its own currency, and you have to claim it by hand by opening that category. On top of that, every day you claim counts towards that category’s weekly and monthly streak, which are the best-paying quests: missing one day can cost you both. This panel tells you, on any Kolex page, which ones you still owe today, when the wheel’s free spin is back and how long until the reset, and warns you when the new day starts.',
+            infoDescriptionText: 'Kolex pays a daily quest for logging in —«{login}»— in every category that has quests (at the time of writing, Counter-Strike, Kings League and Esports World Cup), each in its own currency, and you have to claim it by hand by opening that category. On top of that, every day you claim counts towards that category’s weekly and monthly streak, which are the best-paying quests: missing one day can cost you both. This panel tells you, on any Kolex page, which ones you still owe today, when the wheel’s free spin is back and how long until the reset, and warns you when the new day starts.',
             infoHow: 'How it works',
-            mDia: 'The Kolex day starts at 00:00 UTC —{h} your time— in every category. At that time the daily quests go back to zero and the Daily Login can be claimed again.',
+            mDia: 'The Kolex day starts at {corte} UTC —{h} your time—. At that time the daily quests go back to zero and «{login}» can be claimed again. The countdown the site shows in Quests → Daily reaches zero earlier, at 00:00 UTC, but until {corte} the quests stay as you left them.',
             mLectura: 'The panel asks for nothing on its own: it reads what the Kolex app already keeps in memory to draw its pages, and it learns right away about anything that changes —a claim, a wheel spin, a quest being completed—. When you open Kolex, the app only loads the category you are in; for the others, the panel keeps the last thing it read, and after the reset it marks them «Pending» until you open them or press ↻.',
             mRefresco: 'The ↻ button asks the app to request your quests and the wheel again, as it would if you came back in. If a category is not in its memory and you are on the home page or in Quests, it opens it with its sidebar button, one after another, and when done it takes you back to the one you had: you will see the site switch category for a moment. On other pages it does not, because switching category can take you away from where you are, and it tells you which ones were left unread. It only runs when you press it: nothing repeats it on its own.',
             mCobro: 'It never claims or spins for you. Clicking a row only takes you to the category or to the wheel; you press «Claim Reward» yourself. Kolex’s terms forbid using bots or scripts on the site and «farming» rewards, and this panel stays on the side of warning you.',
             mRacha: 'Hovering a category shows how its streak is going: the days claimed this week and this month, what each streak pays and whether you can still complete it.',
-            mRuleta: 'The wheel’s free spin comes back 30 minutes after the previous one. The panel knows as soon as the app does: when the wheel loads, which belongs to the Counter-Strike category, and right after every spin.',
+            mRuleta: 'The wheel’s free spin comes back 30 minutes after the previous one. The panel knows as soon as the app does: when the wheel loads, which belongs to the Counter-Strike category, and right after every spin. Clicking its row first switches to Counter-Strike and then opens the wheel: Kolex only offers it with that category active.',
             mAviso: 'The warning needs a Kolex tab open: a browser script cannot wake up a closed page. If the tab is in the background, you see the mark on its title and the dialog shows when you come back.',
             infoPrivacy: 'Privacy',
             infoPrivacyText: 'Your settings —panel corner, the warning— and the last thing read from each category stay in your browser only. The script makes no requests of its own and does not touch your session: it reads what Kolex already downloads, and ↻ only asks the app itself to repeat its queries. No third parties, and nothing is sent to the script author.',
             accept: 'OK',
         },
+        de: {
+            title: 'Kolex · heute',
+            summary: '{login} {v}/{c}',
+            resetAt: 'Reset um {h} · in {r}',
+            durM: '{m} Min.',
+            durH: '{h} Std.',
+            durHM: '{h} Std. {m} Min.',
+            pending: 'Offen',
+            claim: 'Abholen',
+            spin: 'Gratis-Drehung',
+            spinReady: 'Bereit!',
+            spinIn: 'in {r}',
+            noCats: 'Ich habe noch keine Kategorie mit „{login}“ gesehen. Öffne eine Kategorie mit Missionen, und das Panel notiert sie.',
+            bandOne: 'Neuer Tag auf Kolex: „{login}“ musst du noch in 1 Kategorie abholen.',
+            bandMany: 'Neuer Tag auf Kolex: „{login}“ musst du noch in {n} Kategorien abholen.',
+            bandClose: 'Klicke, um es als gesehen zu markieren.',
+            dialog: 'Kolex: Der neue Tag hat begonnen ({h}). „{login}“ musst du noch abholen in: {lista}.',
+            alertOn: 'Beim Reset warnen ({h})',
+            move: 'Panel in eine andere Ecke verschieben',
+            info: 'Mehr erfahren',
+            fold: 'Panel ein- oder ausklappen',
+            refresh: 'Neu einlesen: bittet Kolex, deine Missionen und das Glücksrad neu zu laden. Auf der Startseite oder in Quests werden außerdem nacheinander die Kategorien geöffnet, die die App nicht im Speicher hat, und am Ende bist du wieder in der Kategorie, in der du warst.',
+            refreshDone: 'Gerade eingelesen.',
+            refreshMissing: 'Nicht eingelesen: {lista}. Öffne sie oder klicke auf der Startseite oder in Quests auf ↻.',
+            refreshNoApp: 'Ich finde den Speicher der Kolex-App auf dieser Seite nicht. Öffne eine Kategorie, dann liest das Panel sie, sobald du dort bist.',
+            tipSummary: 'Kategorien, in denen du „{login}“ heute schon abgeholt hast, von allen, die diese Mission haben. Der Kolex-Tag geht von {corte} bis {corte} UTC: bei dir {h} Uhr.',
+            tipAlert: 'Wenn Kolex zur Reset-Zeit in irgendeinem Tab offen ist, warnt dich das Panel mit einem Dialog, einer Markierung im Tab-Titel und einem Band hier. Ist der Tab im Hintergrund, wartet der Dialog, bis du zurückkommst. Bei mehreren offenen Tabs erscheint der Dialog nur einmal.',
+            tipDone: 'Heute um {h} Uhr abgeholt: {p}.',
+            tipClaim: 'Bereit zum Abholen: {p}. Klicke auf die Zeile, um zur Kategorie zu gehen; dort bietet dir die Seite „Claim Reward“ an.',
+            tipTodo: 'Seit dem letzten Reset ({h}) nicht abgeholt. Klicke auf die Zeile, um zur Kategorie zu gehen: Beim Öffnen bietet dir die Seite „Claim Reward“ an.',
+            tipTodoPrize: 'Seit dem letzten Reset ({h}) nicht abgeholt: {p}. Klicke auf die Zeile, um zur Kategorie zu gehen: Beim Öffnen bietet dir die Seite „Claim Reward“ an.',
+            tipWeek: 'Wochenserie: {v}/{c} Tage → {p}.',
+            tipWeekLost: 'Wochenserie: {v}/{c} Tage. Diese Woche erreicht sie {c} nicht mehr.',
+            tipMonth: 'Monatsserie: {v}/{c} Tage → {p}.',
+            tipMonthLost: 'Monatsserie: {v}/{c} Tage. Diesen Monat erreicht sie {c} nicht mehr.',
+            tipSpinReady: 'Du hast eine Gratis-Drehung am Glücksrad. Klicke auf die Zeile, um dorthin zu gehen.',
+            tipSpinIn: 'Die nächste Gratis-Drehung gibt es um {h} Uhr (sie kommt 30 Minuten nach der vorherigen wieder).',
+            tipSpinUnknown: 'Das Panel weiß noch nicht, wann du dran bist: Es erfährt es, sobald Kolex das Glücksrad lädt, das zur Kategorie Counter-Strike gehört. Klicke auf die Zeile, um dorthin zu gehen.',
+            tipExtra: 'Mission abgeschlossen und nicht abgeholt ({periodo}): {p}. Hol sie unter Quests in {cat} oder in der Meldung „Quest complete“ der Seite ab. Klicke auf die Zeile, um zur Kategorie zu gehen.',
+            daily: 'täglich',
+            weekly: 'wöchentlich',
+            monthly: 'monatlich',
+            achievements: 'Erfolg',
+            pack1: '1 Pack',
+            packN: '{n} Packs',
+            card1: '1 Karte',
+            cardN: '{n} Karten',
+            infoTitle: 'Kolex Daily Checklist',
+            infoName: 'Name:',
+            infoVersion: 'Version:',
+            infoAuthor: 'Autor:',
+            infoGitHub: 'GitHub:',
+            infoDescription: 'Beschreibung',
+            infoDescriptionText: 'Kolex hat in jeder Kategorie mit Missionen (zum Zeitpunkt des Schreibens Counter-Strike, Kings League und Esports World Cup) eine tägliche Mission fürs Einloggen – „{login}“ –, die in der Währung der jeweiligen Kategorie auszahlt, und du musst sie von Hand abholen, indem du die Kategorie öffnest. Außerdem zählt jeder abgeholte Tag für die Wochen- und die Monatsserie dieser Kategorie, und das sind die Missionen, die am meisten auszahlen: Lässt du einen Tag aus, können dir beide entgehen. Dieses Panel zeigt dir auf jeder Kolex-Seite, welche dir heute noch fehlen, wann die Gratis-Drehung am Glücksrad wiederkommt und wie lange es noch bis zum Reset dauert, und warnt dich, wenn der neue Tag beginnt.',
+            infoHow: 'So funktioniert es',
+            mDia: 'Der Kolex-Tag beginnt um {corte} UTC – bei dir um {h} Uhr. Dann gehen die täglichen Missionen auf null zurück, und du kannst „{login}“ wieder abholen. Der Countdown, den die Seite unter Quests → Daily zeigt, erreicht null schon früher, um 00:00 UTC, aber bis {corte} bleiben die Missionen so, wie du sie gelassen hast.',
+            mLectura: 'Das Panel fragt nichts von sich aus ab: Es liest, was die Kolex-App selbst schon im Speicher hat, um ihre Seiten darzustellen, und bekommt sofort mit, was sich ändert – eine Abholung, eine Drehung am Glücksrad, eine abgeschlossene Mission. Wenn du Kolex öffnest, lädt die App nur die Kategorie, in der du bist; von den anderen behält das Panel das zuletzt Gelesene und zeigt sie nach dem Reset als „Offen“, bis du sie öffnest oder auf ↻ klickst.',
+            mRefresco: 'Der Knopf ↻ bittet die App, deine Missionen und das Glücksrad erneut abzufragen, so wie beim erneuten Aufrufen. Fehlt eine Kategorie im Speicher der App und bist du auf der Startseite oder in Quests, öffnet er die fehlenden eine nach der anderen über ihre Schaltfläche in der Seitenleiste und bringt dich am Ende zurück in die Kategorie, in der du warst: Du siehst die Seite kurz die Kategorie wechseln. Auf anderen Seiten tut er das nicht, weil ein Kategoriewechsel dich von dort wegholen kann, wo du gerade bist, sondern sagt dir, welche ungelesen geblieben sind. Er wirkt nur, wenn du ihn anklickst: Nichts wiederholt ihn von selbst.',
+            mCobro: 'Das Panel holt nie etwas für dich ab und dreht nie für dich am Glücksrad. Ein Klick auf eine Zeile bringt dich nur zur Kategorie oder zum Glücksrad; „Claim Reward“ klickst du selbst. Die Nutzungsbedingungen von Kolex verbieten, Bots oder Skripte auf der Seite einzusetzen und Belohnungen zu „farmen“, und dieses Panel beschränkt sich aufs Warnen.',
+            mRacha: 'Fährst du mit der Maus über eine Kategorie, siehst du, wie es um ihre Serie steht: die abgeholten Tage dieser Woche und dieses Monats, die Belohnung jeder Serie und ob du sie noch schaffen kannst.',
+            mRuleta: 'Die Gratis-Drehung am Glücksrad kommt 30 Minuten nach der vorherigen wieder. Das Panel weiß es, sobald die App es weiß: wenn das Glücksrad geladen wird, das zur Kategorie Counter-Strike gehört, und direkt nach jeder Drehung. Ein Klick auf ihre Zeile wechselt zuerst zu Counter-Strike und öffnet dann das Glücksrad: Kolex bietet es nur an, wenn diese Kategorie aktiv ist.',
+            mAviso: 'Die Warnung braucht einen offenen Kolex-Tab: Ein Browser-Skript kann keine geschlossene Seite aufwecken. Ist der Tab im Hintergrund, siehst du die Markierung in seinem Titel, und der Dialog erscheint, wenn du zurückkommst.',
+            infoPrivacy: 'Datenschutz',
+            infoPrivacyText: 'Deine Einstellungen – Panel-Ecke, die Warnung – und das zuletzt Gelesene jeder Kategorie werden nur in deinem Browser gespeichert. Das Skript stellt keine eigenen Anfragen und rührt deine Sitzung nicht an: Es liest, was Kolex ohnehin herunterlädt, und ↻ bittet nur die App selbst, ihre Abfragen zu wiederholen. Es gibt keine Dritten, und an den Autor des Skripts wird nichts gesendet.',
+            accept: 'OK',
+        },
+        fr: {
+            title: 'Kolex · aujourd’hui',
+            summary: '{login} {v}/{c}',
+            resetAt: 'Réinitialisation à {h} · dans {r}',
+            durM: '{m} min',
+            durH: '{h} h',
+            durHM: '{h} h {m} min',
+            pending: 'À faire',
+            claim: 'Réclame-le',
+            spin: 'Tour gratuit',
+            spinReady: 'Prêt !',
+            spinIn: 'dans {r}',
+            noCats: 'Je n’ai encore vu aucune catégorie avec « {login} ». Ouvre une catégorie avec des missions et le panneau la note.',
+            bandOne: 'Nouveau jour sur Kolex : il te reste à récupérer « {login} » dans 1 catégorie.',
+            bandMany: 'Nouveau jour sur Kolex : il te reste à récupérer « {login} » dans {n} catégories.',
+            bandClose: 'Clique pour le marquer comme vu.',
+            dialog: 'Kolex : le nouveau jour a commencé ({h}). Il te reste à récupérer « {login} » dans : {lista}.',
+            alertOn: 'M’avertir à la réinitialisation ({h})',
+            move: 'Déplacer le panneau dans un autre coin',
+            info: 'En savoir plus',
+            fold: 'Replier ou déplier le panneau',
+            refresh: 'Relire : demande à Kolex de recharger tes missions et la roue. Sur la page d’accueil ou dans Quests, il ouvre aussi l’une après l’autre les catégories que l’appli n’a pas en mémoire, et te laisse dans celle où tu étais.',
+            refreshDone: 'Lu à l’instant.',
+            refreshMissing: 'Non lues : {lista}. Ouvre-les ou, sur la page d’accueil ou dans Quests, clique sur ↻.',
+            refreshNoApp: 'Je ne trouve pas la mémoire de l’appli Kolex sur cette page. Ouvre une catégorie et le panneau la lit dès que tu y entres.',
+            tipSummary: 'Catégories où tu as déjà récupéré « {login} » aujourd’hui, parmi celles qui ont cette mission. Le jour de Kolex va de {corte} à {corte} UTC : soit {h} chez toi.',
+            tipAlert: 'À l’heure de la réinitialisation, si Kolex est ouvert dans un onglet, le panneau t’avertit avec une boîte de dialogue, une marque dans le titre de l’onglet et un bandeau ici. Si l’onglet est en arrière-plan, la boîte de dialogue attend que tu reviennes. Avec plusieurs onglets ouverts, elle ne s’affiche qu’une fois.',
+            tipDone: 'Récupéré aujourd’hui à {h} : {p}.',
+            tipClaim: 'Prêt à récupérer : {p}. Clique sur la ligne pour aller à la catégorie ; là, le site te propose « Claim Reward ».',
+            tipTodo: 'Non récupéré depuis la dernière réinitialisation ({h}). Clique sur la ligne pour aller à la catégorie : quand tu y entres, le site te propose « Claim Reward ».',
+            tipTodoPrize: 'Non récupéré depuis la dernière réinitialisation ({h}) : {p}. Clique sur la ligne pour aller à la catégorie : quand tu y entres, le site te propose « Claim Reward ».',
+            tipWeek: 'Série hebdomadaire : {v}/{c} jours → {p}.',
+            tipWeekLost: 'Série hebdomadaire : {v}/{c} jours. Cette semaine, elle n’atteindra plus {c}.',
+            tipMonth: 'Série mensuelle : {v}/{c} jours → {p}.',
+            tipMonthLost: 'Série mensuelle : {v}/{c} jours. Ce mois-ci, elle n’atteindra plus {c}.',
+            tipSpinReady: 'Tu as un tour gratuit à la roue. Clique sur la ligne pour y aller.',
+            tipSpinIn: 'Le prochain tour gratuit arrive à {h} (il revient 30 minutes après le précédent).',
+            tipSpinUnknown: 'Le panneau ne sait pas encore quand c’est ton tour : il le sait dès que Kolex charge la roue, qui appartient à la catégorie Counter-Strike. Clique sur la ligne pour y aller.',
+            tipExtra: 'Mission terminée et non récupérée ({periodo}) : {p}. Récupère-la dans Quests de {cat} ou dans la notification « Quest complete » du site. Clique sur la ligne pour aller à la catégorie.',
+            daily: 'quotidienne',
+            weekly: 'hebdomadaire',
+            monthly: 'mensuelle',
+            achievements: 'succès',
+            pack1: '1 paquet',
+            packN: '{n} paquets',
+            card1: '1 carte',
+            cardN: '{n} cartes',
+            infoTitle: 'Kolex Daily Checklist',
+            infoName: 'Nom :',
+            infoVersion: 'Version :',
+            infoAuthor: 'Auteur :',
+            infoGitHub: 'GitHub :',
+            infoDescription: 'Description',
+            infoDescriptionText: 'Dans chaque catégorie qui a des missions (au moment où j’écris ces lignes, Counter-Strike, Kings League et Esports World Cup), Kolex propose une mission quotidienne de connexion – « {login} » – qui paie dans la monnaie de la catégorie, et il faut la réclamer à la main en y entrant. En plus, chaque jour récupéré compte pour la série hebdomadaire et la série mensuelle de cette catégorie, qui sont les missions qui rapportent le plus : sauter un jour peut te les faire perdre. Ce panneau te dit, sur n’importe quelle page de Kolex, lesquelles il te reste à récupérer aujourd’hui, quand revient le tour gratuit de la roue et combien de temps il reste avant la réinitialisation, et il t’avertit quand le nouveau jour commence.',
+            infoHow: 'Comment ça marche',
+            mDia: 'Le jour de Kolex commence à {corte} UTC – soit {h} chez toi. À cette heure-là, les missions quotidiennes repartent de zéro et tu peux de nouveau récupérer « {login} ». Le compte à rebours que le site affiche dans Quests → Daily arrive à zéro plus tôt, à 00:00 UTC, mais jusqu’à {corte} les missions restent comme tu les as laissées.',
+            mLectura: 'Le panneau ne demande rien de lui-même : il lit ce que l’appli Kolex elle-même a déjà en mémoire pour afficher ses pages, et apprend sur-le-champ ce qui change – une récompense récupérée, un tour de roue, une mission qui s’achève. À l’ouverture de Kolex, l’appli ne charge que la catégorie où tu es ; pour les autres, le panneau garde la dernière chose qu’il a lue, et après la réinitialisation il les marque « À faire » jusqu’à ce que tu les ouvres ou que tu cliques sur ↻.',
+            mRefresco: 'Le bouton ↻ demande à l’appli de redemander tes missions et la roue, comme elle le ferait si tu revenais sur le site. Si des catégories manquent dans sa mémoire et que tu es sur la page d’accueil ou dans Quests, il les ouvre l’une après l’autre avec leur bouton de la barre latérale et, à la fin, te ramène à celle où tu étais : tu verras le site changer de catégorie un instant. Sur les autres pages, il ne le fait pas, car changer de catégorie peut t’éloigner de là où tu es, et il te dit lesquelles sont restées non lues. Il n’agit que quand tu cliques dessus : rien ne le relance tout seul.',
+            mCobro: 'Le panneau ne réclame jamais rien et ne fait jamais tourner la roue à ta place. Cliquer sur une ligne ne fait que t’amener à la catégorie ou à la roue ; « Claim Reward », c’est toi qui cliques dessus. Les conditions d’utilisation de Kolex interdisent d’utiliser des bots ou des scripts sur le site et de « farmer » des récompenses, et ce panneau s’en tient à t’avertir.',
+            mRacha: 'En survolant une catégorie avec la souris, tu vois où en est sa série : les jours récupérés cette semaine et ce mois-ci, la récompense de chaque série et si tu peux encore la compléter.',
+            mRuleta: 'Le tour gratuit de la roue revient 30 minutes après le précédent. Le panneau le sait dès que l’appli le sait : au chargement de la roue, qui appartient à la catégorie Counter-Strike, et juste après chaque tour. Cliquer sur sa ligne passe d’abord à Counter-Strike, puis ouvre la roue : Kolex ne la propose qu’avec cette catégorie active.',
+            mAviso: 'L’alerte a besoin d’un onglet Kolex ouvert : un script de navigateur ne peut pas réveiller une page fermée. Si l’onglet est en arrière-plan, tu vois la marque dans son titre et la boîte de dialogue s’affiche à ton retour.',
+            infoPrivacy: 'Confidentialité',
+            infoPrivacyText: 'Tes réglages – coin du panneau, l’alerte – et la dernière lecture de chaque catégorie restent uniquement dans ton navigateur. Le script ne fait aucune requête de son côté et ne touche pas à ta session : il lit ce que Kolex télécharge déjà, et ↻ ne fait que demander à l’appli elle-même de refaire ses requêtes. Aucun tiers, et rien n’est envoyé à l’auteur du script.',
+            accept: 'D’accord',
+        },
+        it: {
+            title: 'Kolex · oggi',
+            summary: '{login} {v}/{c}',
+            resetAt: 'Reset alle {h} · tra {r}',
+            durM: '{m} min',
+            durH: '{h} h',
+            durHM: '{h} h {m} min',
+            pending: 'Da fare',
+            claim: 'Riscuoti',
+            spin: 'Giro gratis',
+            spinReady: 'Pronto!',
+            spinIn: 'tra {r}',
+            noCats: 'Non ho ancora visto nessuna categoria con «{login}». Entra in una categoria con missioni e il pannello se la segna.',
+            bandOne: 'Nuovo giorno su Kolex: devi ancora riscuotere «{login}» in 1 categoria.',
+            bandMany: 'Nuovo giorno su Kolex: devi ancora riscuotere «{login}» in {n} categorie.',
+            bandClose: 'Fai clic per segnarlo come visto.',
+            dialog: 'Kolex: è iniziato il nuovo giorno ({h}). Devi ancora riscuotere «{login}» in: {lista}.',
+            alertOn: 'Avvisami al reset ({h})',
+            move: 'Sposta il pannello in un altro angolo',
+            info: 'Scopri di più',
+            fold: 'Comprimi o espandi il pannello',
+            refresh: 'Rileggi: chiede a Kolex di ricaricare le tue missioni e la ruota. Nella pagina iniziale o in Quests, inoltre, apre una dopo l’altra le categorie che l’app non ha in memoria e ti lascia in quella in cui eri.',
+            refreshDone: 'Letto ora.',
+            refreshMissing: 'Non lette: {lista}. Aprile, oppure premi ↻ nella pagina iniziale o in Quests.',
+            refreshNoApp: 'Non trovo la memoria dell’app di Kolex in questa pagina. Apri una categoria e il pannello la legge quando entri.',
+            tipSummary: 'Categorie in cui hai già riscosso oggi «{login}», su quelle che ce l’hanno. Il giorno di Kolex va dalle {corte} alle {corte} UTC: le {h} nel tuo fuso orario.',
+            tipAlert: 'All’ora del reset, se hai Kolex aperto in qualche scheda, il pannello ti avvisa con una finestra di dialogo, un segno nel titolo della scheda e una fascia qui. Se la scheda è in secondo piano, la finestra aspetta che tu torni. Con più schede aperte, la finestra compare una sola volta.',
+            tipDone: 'Riscosso oggi alle {h}: {p}.',
+            tipClaim: 'Pronto da riscuotere: {p}. Fai clic sulla riga per andare alla categoria; lì il sito ti offre «Claim Reward».',
+            tipTodo: 'Non riscosso dall’ultimo reset ({h}). Fai clic sulla riga per andare alla categoria: quando entri, il sito ti offre «Claim Reward».',
+            tipTodoPrize: 'Non riscosso dall’ultimo reset ({h}): {p}. Fai clic sulla riga per andare alla categoria: quando entri, il sito ti offre «Claim Reward».',
+            tipWeek: 'Serie settimanale: {v}/{c} giorni → {p}.',
+            tipWeekLost: 'Serie settimanale: {v}/{c} giorni. Questa settimana non arriva più a {c}.',
+            tipMonth: 'Serie mensile: {v}/{c} giorni → {p}.',
+            tipMonthLost: 'Serie mensile: {v}/{c} giorni. Questo mese non arriva più a {c}.',
+            tipSpinReady: 'Hai un giro gratis sulla ruota. Fai clic sulla riga per andarci.',
+            tipSpinIn: 'Il prossimo giro gratis arriva alle {h} (torna 30 minuti dopo il precedente).',
+            tipSpinUnknown: 'Il pannello non sa ancora quando tocca a te: lo scopre appena Kolex carica la ruota, che è della categoria Counter-Strike. Fai clic sulla riga per andarci.',
+            tipExtra: 'Missione completata e non riscossa ({periodo}): {p}. Riscuotila in Quests di {cat} o nell’avviso «Quest complete» del sito. Fai clic sulla riga per andare alla categoria.',
+            daily: 'giornaliera',
+            weekly: 'settimanale',
+            monthly: 'mensile',
+            achievements: 'obiettivo',
+            pack1: '1 bustina',
+            packN: '{n} bustine',
+            card1: '1 carta',
+            cardN: '{n} carte',
+            infoTitle: 'Kolex Daily Checklist',
+            infoName: 'Nome:',
+            infoVersion: 'Versione:',
+            infoAuthor: 'Autore:',
+            infoGitHub: 'GitHub:',
+            infoDescription: 'Descrizione',
+            infoDescriptionText: 'Kolex paga una missione giornaliera per l’accesso — «{login}» — in ogni categoria che ha missioni (mentre scrivo, Counter-Strike, Kings League ed Esports World Cup), ciascuna nella sua valuta, e va riscossa a mano entrando nella categoria. Inoltre, ogni giorno riscosso conta per la serie settimanale e per quella mensile di quella categoria, che sono le missioni che pagano di più: saltare un giorno può fartele perdere. Questo pannello ti dice, in qualsiasi pagina di Kolex, quali ti mancano oggi, quando torna il giro gratis della ruota e quanto manca al reset, e ti avvisa quando inizia il nuovo giorno.',
+            infoHow: 'Come funziona',
+            mDia: 'Il giorno di Kolex inizia alle {corte} UTC — le {h} nel tuo fuso orario. A quell’ora le missioni giornaliere tornano a zero e «{login}» si può riscuotere di nuovo. Il conto alla rovescia che il sito mostra in Quests → Daily arriva a zero prima, alle 00:00 UTC, ma fino alle {corte} le missioni restano come le hai lasciate.',
+            mLectura: 'Il pannello non chiede nulla per conto suo: legge ciò che l’app di Kolex ha già in memoria per mostrare le sue pagine, e si accorge subito di ciò che cambia — una riscossione, un giro della ruota, una missione che si completa. Quando apri Kolex, l’app carica solo la categoria in cui sei; per le altre, il pannello tiene l’ultima cosa che ha letto, e dopo il reset le segna come «Da fare» finché non le apri o premi ↻.',
+            mRefresco: 'Il pulsante ↻ chiede all’app di richiedere di nuovo le tue missioni e la ruota, come farebbe se rientrassi. Se una categoria non è nella sua memoria e sei nella pagina iniziale o in Quests, la apre con il suo pulsante della barra laterale, una dopo l’altra, e alla fine ti riporta a quella in cui eri: vedrai il sito cambiare categoria per un momento. Nelle altre pagine non lo fa, perché cambiare categoria può portarti via da dove sei, e ti dice quali sono rimaste da leggere. Funziona solo quando lo premi: niente lo ripete da solo.',
+            mCobro: 'Non riscuote né gira mai al posto tuo. Fare clic su una riga ti porta solo alla categoria o alla ruota; il «Claim Reward» lo premi tu. I termini di Kolex vietano di usare bot o script sul sito e di «coltivare» ricompense, e questo pannello si limita ad avvisare.',
+            mRacha: 'Passando il mouse su una categoria vedi come va la sua serie: i giorni riscossi questa settimana e questo mese, il premio di ogni serie e se puoi ancora completarla.',
+            mRuleta: 'Il giro gratis della ruota torna 30 minuti dopo il precedente. Il pannello lo sa appena lo sa l’app: quando carica la ruota, che è della categoria Counter-Strike, e subito dopo ogni giro. Fare clic sulla sua riga passa prima a Counter-Strike e poi apre la ruota: Kolex la offre solo con quella categoria attiva.',
+            mAviso: 'L’avviso ha bisogno di una scheda di Kolex aperta: uno script del browser non può risvegliare una pagina chiusa. Se la scheda è in secondo piano, vedi il segno nel suo titolo e la finestra di dialogo compare quando torni.',
+            infoPrivacy: 'Privacy',
+            infoPrivacyText: 'Le tue impostazioni — l’angolo del pannello, l’avviso — e l’ultima cosa letta da ogni categoria restano salvate solo nel tuo browser. Lo script non fa richieste proprie né tocca la tua sessione: legge ciò che Kolex scarica già, e ↻ chiede solo all’app stessa di ripetere le sue richieste. Non ci sono terze parti e non viene inviato nulla all’autore dello script.',
+            accept: 'OK',
+        },
+        pt: {
+            title: 'Kolex · hoje',
+            summary: '{login} {v}/{c}',
+            resetAt: 'Reinício às {h} · em {r}',
+            durM: '{m} min',
+            durH: '{h} h',
+            durHM: '{h} h {m} min',
+            pending: 'Pendente',
+            claim: 'Resgate',
+            spin: 'Giro grátis',
+            spinReady: 'Pronto!',
+            spinIn: 'em {r}',
+            noCats: 'Ainda não vi nenhuma categoria com “{login}”. Entre em uma categoria com missões e o painel toma nota.',
+            bandOne: 'Novo dia no Kolex: você ainda precisa resgatar “{login}” em 1 categoria.',
+            bandMany: 'Novo dia no Kolex: você ainda precisa resgatar “{login}” em {n} categorias.',
+            bandClose: 'Clique para marcar como visto.',
+            dialog: 'Kolex: o novo dia começou ({h}). Você ainda precisa resgatar “{login}” em: {lista}.',
+            alertOn: 'Me avisar no reinício ({h})',
+            move: 'Mover o painel para outro canto',
+            info: 'Saiba mais',
+            fold: 'Recolher ou expandir o painel',
+            refresh: 'Ler de novo: pede ao Kolex que recarregue suas missões e a roleta. Na página inicial ou em Quests, também abre, uma após a outra, as categorias que o app não tem na memória e deixa você na que estava.',
+            refreshDone: 'Lido agora.',
+            refreshMissing: 'Não lidas: {lista}. Abra essas categorias ou clique em ↻ na página inicial ou em Quests.',
+            refreshNoApp: 'Não encontro a memória do app do Kolex nesta página. Abra uma categoria e o painel a lê quando você entrar.',
+            tipSummary: 'Categorias em que você já resgatou “{login}” hoje, entre as que têm essa missão. O dia do Kolex vai das {corte} às {corte} UTC: às {h} no seu horário.',
+            tipAlert: 'Na hora do reinício, se você tiver o Kolex aberto em alguma aba, o painel avisa com uma caixa de diálogo, uma marca no título da aba e uma faixa aqui. Se a aba estiver em segundo plano, o diálogo espera você voltar. Com várias abas abertas, o diálogo aparece uma vez só.',
+            tipDone: 'Resgatado hoje às {h}: {p}.',
+            tipClaim: 'Pronto para resgatar: {p}. Clique na linha para ir à categoria; lá o site oferece “Claim Reward”.',
+            tipTodo: 'Não resgatado desde o último reinício ({h}). Clique na linha para ir à categoria: ao entrar, o site oferece “Claim Reward”.',
+            tipTodoPrize: 'Não resgatado desde o último reinício ({h}): {p}. Clique na linha para ir à categoria: ao entrar, o site oferece “Claim Reward”.',
+            tipWeek: 'Sequência semanal: {v}/{c} dias → {p}.',
+            tipWeekLost: 'Sequência semanal: {v}/{c} dias. Nesta semana já não dá para chegar a {c}.',
+            tipMonth: 'Sequência mensal: {v}/{c} dias → {p}.',
+            tipMonthLost: 'Sequência mensal: {v}/{c} dias. Neste mês já não dá para chegar a {c}.',
+            tipSpinReady: 'Você tem um giro grátis na roleta. Clique na linha para ir até ela.',
+            tipSpinIn: 'O próximo giro grátis chega às {h} (volta 30 minutos depois do anterior).',
+            tipSpinUnknown: 'O painel ainda não sabe quando é a sua vez: descobre assim que o Kolex carrega a roleta, que é da categoria Counter-Strike. Clique na linha para ir até ela.',
+            tipExtra: 'Missão concluída e não resgatada ({periodo}): {p}. Resgate-a em Quests de {cat} ou no aviso “Quest complete” do site. Clique na linha para ir à categoria.',
+            daily: 'diária',
+            weekly: 'semanal',
+            monthly: 'mensal',
+            achievements: 'de conquistas',
+            pack1: '1 pacote',
+            packN: '{n} pacotes',
+            card1: '1 carta',
+            cardN: '{n} cartas',
+            infoTitle: 'Kolex Daily Checklist',
+            infoName: 'Nome:',
+            infoVersion: 'Versão:',
+            infoAuthor: 'Autor:',
+            infoGitHub: 'GitHub:',
+            infoDescription: 'Descrição',
+            infoDescriptionText: 'O Kolex paga uma missão diária por entrar — “{login}” — em cada categoria que tem missões (no momento em que escrevo, Counter-Strike, Kings League e Esports World Cup), cada uma na sua moeda, e é preciso resgatá-la à mão entrando na categoria. Além disso, cada dia resgatado conta para a sequência semanal e a mensal daquela categoria, que são as missões que mais pagam: pular um dia pode deixar você sem elas. Este painel mostra, em qualquer página do Kolex, quais ainda faltam hoje, quando volta o giro grátis da roleta e quanto falta para o reinício, e avisa você quando o novo dia começa.',
+            infoHow: 'Como funciona',
+            mDia: 'O dia do Kolex começa às {corte} UTC — às {h} no seu horário. Nesse horário, as missões diárias voltam a zero e dá para resgatar “{login}” de novo. A contagem regressiva que o site mostra em Quests → Daily chega a zero antes, às 00:00 UTC, mas até as {corte} as missões continuam como você as deixou.',
+            mLectura: 'O painel não pede nada por conta própria: lê o que o próprio app do Kolex já tem na memória para desenhar suas páginas, e fica sabendo na hora do que muda — um resgate, um giro da roleta, uma missão que se completa. Ao abrir o Kolex, o app só carrega a categoria em que você está; das outras, o painel fica com a última coisa que leu, e depois do reinício as marca como “Pendente” até você abri-las ou clicar em ↻.',
+            mRefresco: 'O botão ↻ pede ao app que solicite de novo suas missões e a roleta, como faria se você entrasse de novo. Se alguma categoria não estiver na memória dele e você estiver na página inicial ou em Quests, ele a abre pelo botão dela na barra lateral, uma após a outra, e no fim leva você de volta àquela em que estava: você vai ver o site trocar de categoria por um momento. Em outras páginas ele não faz isso, porque trocar de categoria pode tirar você de onde está, e diz quais ficaram sem ler. Só funciona quando você clica nele: nada o repete sozinho.',
+            mCobro: 'Nunca resgata nem gira por você. Clicar em uma linha só leva você à categoria ou à roleta; o “Claim Reward” quem clica é você. Os termos do Kolex proíbem usar bots ou scripts no site e “cultivar” recompensas, e este painel se limita a avisar.',
+            mRacha: 'Ao passar o mouse sobre uma categoria, você vê como vai a sequência dela: os dias resgatados nesta semana e neste mês, o prêmio de cada sequência e se ainda dá para completá-la.',
+            mRuleta: 'O giro grátis da roleta volta 30 minutos depois do anterior. O painel fica sabendo assim que o app fica: ao carregar a roleta, que é da categoria Counter-Strike, e logo depois de cada giro. Clicar na linha dele leva você primeiro para Counter-Strike e depois para a roleta: o Kolex só a oferece com essa categoria ativa.',
+            mAviso: 'O aviso precisa de uma aba do Kolex aberta: um script do navegador não consegue acordar uma página fechada. Se a aba estiver em segundo plano, você vê a marca no título dela e o diálogo aparece quando você voltar.',
+            infoPrivacy: 'Privacidade',
+            infoPrivacyText: 'Suas configurações — o canto do painel, o aviso — e a última leitura de cada categoria ficam salvas só no seu navegador. O script não faz requisições próprias nem mexe na sua sessão: lê o que o Kolex já baixa, e o ↻ só pede ao próprio app que repita as consultas dele. Não há terceiros e nada é enviado ao autor do script.',
+            accept: 'Aceitar',
+        },
+        ru: {
+            title: 'Kolex · сегодня',
+            summary: '{login} {v}/{c}',
+            resetAt: 'Сброс в {h} · через {r}',
+            durM: '{m} мин',
+            durH: '{h} ч',
+            durHM: '{h} ч {m} мин',
+            pending: 'Не забрано',
+            claim: 'Забери',
+            spin: 'Бесплатный спин',
+            spinReady: 'Доступен!',
+            spinIn: 'через {r}',
+            noCats: 'Пока не вижу ни одной категории с заданием «{login}». Зайди в категорию с заданиями, и панель её запомнит.',
+            bandOne: 'Новый день в Kolex: осталось забрать награду за задание «{login}» в 1 категории.',
+            bandMany: 'Новый день в Kolex: осталось забрать награду за задание «{login}» в {n} категориях.',
+            bandClose: 'Нажми, чтобы отметить как просмотренное.',
+            dialog: 'Kolex: начался новый день ({h}). Категории, где осталось забрать награду за задание «{login}»: {lista}.',
+            alertOn: 'Оповещать при сбросе ({h})',
+            move: 'Переместить панель в другой угол',
+            info: 'Подробнее',
+            fold: 'Свернуть или развернуть панель',
+            refresh: 'Перечитать: просит Kolex заново загрузить твои задания и рулетку. На главной странице или в Quests ещё и открывает по очереди категории, которых нет в памяти приложения, и оставляет тебя в той, что была открыта.',
+            refreshDone: 'Прочитано только что.',
+            refreshMissing: 'Не прочитано: {lista}. Открой их или нажми ↻ на главной странице или в Quests.',
+            refreshNoApp: 'Не нахожу память приложения Kolex на этой странице. Открой категорию, и панель прочитает её, как только ты зайдёшь.',
+            tipSummary: 'Категории, где награда за задание «{login}» сегодня уже забрана, из тех, где это задание есть. День в Kolex идёт с {corte} до {corte} UTC: по твоему времени это {h}.',
+            tipAlert: 'В момент сброса, если Kolex открыт в какой-нибудь вкладке, панель оповестит тебя диалогом, отметкой в заголовке вкладки и баннером здесь. Если вкладка в фоне, диалог подождёт, пока ты вернёшься. Если открыто несколько вкладок, диалог появится только один раз.',
+            tipDone: 'Забрано сегодня в {h}: {p}.',
+            tipClaim: 'Можно забрать: {p}. Нажми на строку, чтобы перейти в категорию; там сайт предложит тебе «Claim Reward».',
+            tipTodo: 'Не забрано с последнего сброса ({h}). Нажми на строку, чтобы перейти в категорию: когда зайдёшь, сайт предложит тебе «Claim Reward».',
+            tipTodoPrize: 'Не забрано с последнего сброса ({h}): {p}. Нажми на строку, чтобы перейти в категорию: когда зайдёшь, сайт предложит тебе «Claim Reward».',
+            tipWeek: 'Еженедельная серия: {v}/{c} дн. → {p}.',
+            tipWeekLost: 'Еженедельная серия: {v}/{c} дн. На этой неделе она уже не дойдёт до {c}.',
+            tipMonth: 'Ежемесячная серия: {v}/{c} дн. → {p}.',
+            tipMonthLost: 'Ежемесячная серия: {v}/{c} дн. В этом месяце она уже не дойдёт до {c}.',
+            tipSpinReady: 'У тебя есть бесплатный спин рулетки. Нажми на строку, чтобы перейти к ней.',
+            tipSpinIn: 'Следующий бесплатный спин будет в {h} (он возвращается через 30 минут после предыдущего).',
+            tipSpinUnknown: 'Панель пока не знает, когда будет твой спин: узнает, как только Kolex загрузит рулетку, а она относится к категории Counter-Strike. Нажми на строку, чтобы перейти к ней.',
+            tipExtra: 'Задание ({periodo}) выполнено, а награда не забрана: {p}. Забери её в Quests категории {cat} или в уведомлении «Quest complete» на сайте. Нажми на строку, чтобы перейти в категорию.',
+            daily: 'ежедневное',
+            weekly: 'еженедельное',
+            monthly: 'ежемесячное',
+            achievements: 'достижение',
+            pack1: '1 пак',
+            packN: 'пак ×{n}',
+            card1: '1 карта',
+            cardN: 'карта ×{n}',
+            infoTitle: 'Kolex Daily Checklist',
+            infoName: 'Название:',
+            infoVersion: 'Версия:',
+            infoAuthor: 'Автор:',
+            infoGitHub: 'GitHub:',
+            infoDescription: 'Описание',
+            infoDescriptionText: 'Kolex платит за вход: в каждой категории, где есть задания (на момент написания это Counter-Strike, Kings League и Esports World Cup), есть ежедневное задание «{login}» с наградой в валюте этой категории, и забирать её нужно вручную, зайдя в категорию. Кроме того, каждый день с забранной наградой идёт в зачёт еженедельной и ежемесячной серий этой категории, а это самые щедрые задания: пропустишь день — и можешь остаться без них. Эта панель на любой странице Kolex показывает, в каких категориях тебе осталось забрать награду сегодня, когда вернётся бесплатный спин рулетки и сколько времени до сброса, и оповещает тебя, когда начинается новый день.',
+            infoHow: 'Как это работает',
+            mDia: 'День в Kolex начинается в {corte} UTC — в {h} по твоему времени. В этот момент ежедневные задания обнуляются, и награду за задание «{login}» снова можно забрать. Обратный отсчёт, который сайт показывает в Quests → Daily, доходит до нуля раньше, в 00:00 UTC, но до {corte} задания остаются такими, какими были.',
+            mLectura: 'Панель сама ничего не запрашивает: она читает то, что приложение Kolex уже держит в памяти, чтобы отрисовывать свои страницы, и сразу узнаёт обо всём, что меняется, — о забранной награде, о спине рулетки, о выполненном задании. Когда ты открываешь Kolex, приложение загружает только категорию, в которой ты находишься; по остальным панель хранит последнее прочитанное, а после сброса помечает их как «Не забрано», пока ты их не откроешь или не нажмёшь ↻.',
+            mRefresco: 'Кнопка ↻ просит приложение заново запросить твои задания и рулетку, как при повторном входе. Если какой-то категории нет в его памяти, а ты на главной странице или в Quests, кнопка открывает такие категории по очереди, каждую — своей кнопкой в боковом меню, а в конце возвращает тебя в ту, что была открыта: ты увидишь, как сайт ненадолго переключает категории. На других страницах она этого не делает, потому что смена категории может увести тебя оттуда, где ты сейчас, и сообщает, какие категории остались непрочитанными. Срабатывает только тогда, когда ты её нажимаешь: ничто не повторяет это само по себе.',
+            mCobro: 'Панель никогда не забирает награды и не крутит рулетку за тебя. Нажатие на строку только переносит тебя в категорию или к рулетке; «Claim Reward» нажимаешь ты. Условия Kolex запрещают использовать на сайте ботов или скрипты и «фармить» награды, и эта панель ограничивается предупреждениями.',
+            mRacha: 'Когда наводишь курсор на категорию, ты видишь, как идёт её серия: дни с забранной наградой на этой неделе и в этом месяце, награду за каждую серию и то, можешь ли ты ещё её завершить.',
+            mRuleta: 'Бесплатный спин рулетки возвращается через 30 минут после предыдущего. Панель узнаёт об этом, как только узнаёт приложение: при загрузке рулетки, которая относится к категории Counter-Strike, и сразу после каждого спина. Если нажать на его строку, панель сначала переключит категорию на Counter-Strike, а потом откроет рулетку: Kolex показывает её, только когда выбрана эта категория.',
+            mAviso: 'Для оповещения нужна открытая вкладка Kolex: скрипт в браузере не может разбудить закрытую страницу. Если вкладка в фоне, ты увидишь отметку в её заголовке, а диалог появится, когда ты вернёшься.',
+            infoPrivacy: 'Конфиденциальность',
+            infoPrivacyText: 'Твои настройки — угол панели, оповещение — и последнее прочитанное по каждой категории хранятся только в твоём браузере. Скрипт не делает собственных запросов и не трогает твою сессию: он читает то, что Kolex и так загружает, а ↻ лишь просит само приложение повторить свои запросы. Никаких третьих лиц, и автору скрипта ничего не отправляется.',
+            accept: 'Принять',
+        },
+        zh: {
+            title: 'Kolex · 今日',
+            summary: '{login} {v}/{c}',
+            resetAt: '{h} 重置 · 还有 {r}',
+            durM: '{m} 分钟',
+            durH: '{h} 小时',
+            durHM: '{h} 小时 {m} 分钟',
+            pending: '未领取',
+            claim: '去领取',
+            spin: '免费抽奖',
+            spinReady: '可以抽了！',
+            spinIn: '{r}后',
+            noCats: '还没见过带有「{login}」的分类。进入一个有任务的分类，面板就会记下它。',
+            bandOne: 'Kolex 新的一天：你还有 1 个分类的「{login}」没领取。',
+            bandMany: 'Kolex 新的一天：你还有 {n} 个分类的「{login}」没领取。',
+            bandClose: '点击即标为已看过。',
+            dialog: 'Kolex：新的一天开始了（{h}）。你还没领取「{login}」的分类：{lista}。',
+            alertOn: '重置时提醒我（{h}）',
+            move: '把面板移到另一个角落',
+            info: '了解更多',
+            fold: '折叠或展开面板',
+            refresh: '重新读取：让 Kolex 重新加载你的任务和转盘。在首页或 Quests 中，还会逐个打开应用内存里没有的分类，并让你停留在原来所在的分类。',
+            refreshDone: '刚刚已读取。',
+            refreshMissing: '未读取：{lista}。打开它们，或在首页或 Quests 中点击 ↻。',
+            refreshNoApp: '在这个页面上找不到 Kolex 应用的内存。打开一个分类，进入时面板就会读取。',
+            tipSummary: '在有「{login}」的分类中，今天已领取的数量。Kolex 的一天是 {corte} 到 {corte} UTC：即你当地时间的 {h}。',
+            tipAlert: '到了重置时间，如果你在任意标签页中开着 Kolex，面板会用一个对话框、标签页标题上的标记和这里的一条横幅提醒你。如果标签页在后台，对话框会等你回来。打开多个标签页时，对话框只会出现一次。',
+            tipDone: '今天 {h} 已领取：{p}。',
+            tipClaim: '可以领取：{p}。点击此行前往该分类；站点会在那里为你提供「Claim Reward」。',
+            tipTodo: '自上次重置（{h}）以来未领取。点击此行前往该分类：进入后，站点会为你提供「Claim Reward」。',
+            tipTodoPrize: '自上次重置（{h}）以来未领取：{p}。点击此行前往该分类：进入后，站点会为你提供「Claim Reward」。',
+            tipWeek: '每周连续登录：{v}/{c} 天 → {p}。',
+            tipWeekLost: '每周连续登录：{v}/{c} 天。本周已无法达到 {c}。',
+            tipMonth: '每月连续登录：{v}/{c} 天 → {p}。',
+            tipMonthLost: '每月连续登录：{v}/{c} 天。本月已无法达到 {c}。',
+            tipSpinReady: '你有一次转盘免费抽奖。点击此行前往转盘。',
+            tipSpinIn: '下一次免费抽奖在 {h} 到来（上一次之后 30 分钟恢复）。',
+            tipSpinUnknown: '面板还不知道什么时候轮到你：Kolex 一加载转盘它就会知道，转盘属于 Counter-Strike 分类。点击此行前往转盘。',
+            tipExtra: '任务已完成但未领取（{periodo}）：{p}。可在 {cat} 的 Quests 中或站点的「Quest complete」提示中领取。点击此行前往该分类。',
+            daily: '每日',
+            weekly: '每周',
+            monthly: '每月',
+            achievements: '成就',
+            pack1: '1 个卡包',
+            packN: '{n} 个卡包',
+            card1: '1 张卡牌',
+            cardN: '{n} 张卡牌',
+            infoTitle: 'Kolex Daily Checklist',
+            infoName: '名称：',
+            infoVersion: '版本：',
+            infoAuthor: '作者：',
+            infoGitHub: 'GitHub：',
+            infoDescription: '说明',
+            infoDescriptionText: 'Kolex 为每天登录发奖：每个有任务的分类（撰写本文时是 Counter-Strike、Kings League 和 Esports World Cup）都有一个每日登录任务——「{login}」——各用自己的货币发奖，而且必须进入该分类手动领取。此外，每个领取过的日子都会计入该分类的每周和每月连续登录，这两项是奖励最高的任务：漏掉一天就可能拿不到它们。这个面板会在 Kolex 的任意页面上告诉你今天还有哪些没领、转盘的免费抽奖什么时候恢复、离重置还有多久，并在新的一天开始时提醒你。',
+            infoHow: '工作原理',
+            mDia: 'Kolex 的一天从 {corte} UTC 开始——即你当地时间的 {h}。此时每日任务归零，「{login}」又可以领取了。站点在 Quests → Daily 中显示的倒计时会提前归零，也就是 00:00 UTC，但在 {corte} 之前，任务都会保持你离开时的样子。',
+            mLectura: '面板不会自己去请求任何东西：它读取 Kolex 应用为显示页面而本就保存在内存中的数据，并立即得知任何变化——一次领取、一次转盘抽奖、一个任务完成。打开 Kolex 时，应用只加载你所在的分类；对于其他分类，面板保留上次读取的内容，重置后会把它们标为「未领取」，直到你打开它们或点击 ↻。',
+            mRefresco: '↻ 按钮会让应用重新请求你的任务和转盘，就像你重新进入时那样。如果有分类不在它的内存里，而你在首页或 Quests 中，它会用侧边栏中各分类的按钮逐个打开它们，完成后把你带回原来的分类：你会看到站点短暂地切换分类。在其他页面上，它不会这样做，因为切换分类可能会把你从当前位置带走；它会告诉你哪些分类没有读取到。它只在你点击时运行：不会有任何东西自动重复它。',
+            mCobro: '它从不替你领取或抽奖。点击某一行只会带你前往该分类或转盘；「Claim Reward」由你自己点。Kolex 的条款禁止在站点上使用机器人或脚本，也禁止「刷」奖励，而这个面板只做提醒。',
+            mRacha: '鼠标悬停在某个分类上，就能看到它的连续登录进度：本周和本月已领取的天数、每项连续登录的奖励，以及你是否还能完成。',
+            mRuleta: '转盘的免费抽奖在上一次之后 30 分钟恢复。应用一知道，面板就知道：在转盘加载时（转盘属于 Counter-Strike 分类），以及每次抽奖刚结束时。点击这一行时，面板会先切换到 Counter-Strike，再打开转盘：只有在这个分类下，Kolex 才提供转盘。',
+            mAviso: '提醒需要一个打开着的 Kolex 标签页：浏览器脚本无法唤醒已关闭的页面。如果标签页在后台，你会在它的标题上看到标记，对话框会在你回来时弹出。',
+            infoPrivacy: '隐私',
+            infoPrivacyText: '你的设置——面板所在的角落、提醒——以及每个分类最后读取的内容，都只保存在你的浏览器里。脚本不会自己发出请求，也不会碰你的会话：它读取的是 Kolex 本来就会下载的内容，而 ↻ 只是让应用本身重复它的查询。不涉及任何第三方，也不会向脚本作者发送任何内容。',
+            accept: '确定',
+        },
+        ar: {
+            title: 'Kolex · اليوم',
+            summary: '{login} {v}/{c}',
+            resetAt: 'إعادة التعيين الساعة {h} · بعد {r}',
+            durM: '{m} د',
+            durH: '{h} س',
+            durHM: '{h} س {m} د',
+            pending: 'معلّق',
+            claim: 'استلمها',
+            spin: 'لفّة مجانية',
+            spinReady: 'جاهزة!',
+            spinIn: 'بعد {r}',
+            noCats: 'لم أرَ بعدُ أي فئة فيها «{login}». ادخل فئة فيها مهام وستسجّلها اللوحة.',
+            bandOne: 'يوم جديد في Kolex: بقي عليك استلام «{login}» في فئة واحدة.',
+            bandMany: 'يوم جديد في Kolex: بقي عليك استلام «{login}» في فئات عددها {n}.',
+            bandClose: 'اضغط لتأكيد أنك رأيته.',
+            dialog: 'بدأ اليوم الجديد في Kolex ({h}). بقي عليك استلام «{login}» في: {lista}.',
+            alertOn: 'نبّهني عند إعادة التعيين ({h})',
+            move: 'نقل اللوحة إلى زاوية أخرى',
+            info: 'معرفة المزيد',
+            fold: 'طيّ اللوحة أو توسيعها',
+            refresh: 'إعادة القراءة: يطلب من Kolex أن يعيد تحميل مهامك وعجلة الحظ. وفي الصفحة الرئيسية أو في Quests، يفتح أيضًا واحدةً تلو الأخرى الفئاتِ التي ليست في ذاكرة التطبيق، ثم يتركك في الفئة التي كنت فيها.',
+            refreshDone: 'تمت القراءة للتو.',
+            refreshMissing: 'لم تُقرأ: {lista}. افتحها، أو اضغط ↻ في الصفحة الرئيسية أو في Quests.',
+            refreshNoApp: 'لا أجد ذاكرة تطبيق Kolex في هذه الصفحة. افتح فئة وستقرؤها اللوحة عند دخولك.',
+            tipSummary: 'الفئات التي تم فيها استلام «{login}» اليوم، من بين الفئات التي توجد فيها هذه المهمة. يمتد يوم Kolex من {corte} إلى {corte} UTC: أي الساعة {h} بتوقيتك.',
+            tipAlert: 'عند موعد إعادة التعيين، إذا كان Kolex مفتوحًا في أي علامة تبويب، تنبّهك اللوحة بنافذة حوار، وإشارة في عنوان علامة التبويب، وشريط هنا. وإذا كانت علامة التبويب في الخلفية، تنتظر نافذة الحوار حتى تعود. ومع وجود عدة علامات تبويب مفتوحة، لا تظهر نافذة الحوار إلا مرة واحدة.',
+            tipDone: 'تم الاستلام اليوم الساعة {h}: {p}.',
+            tipClaim: 'جاهز للاستلام: {p}. اضغط على الصف للانتقال إلى الفئة؛ وهناك يعرض عليك الموقع «Claim Reward».',
+            tipTodo: 'لم يتم الاستلام منذ آخر إعادة تعيين ({h}). اضغط على الصف للانتقال إلى الفئة: عند دخولك يعرض عليك الموقع «Claim Reward».',
+            tipTodoPrize: 'لم يتم الاستلام منذ آخر إعادة تعيين ({h}): {p}. اضغط على الصف للانتقال إلى الفئة: عند دخولك يعرض عليك الموقع «Claim Reward».',
+            tipWeek: 'أيام السلسلة الأسبوعية: {v}/{c} ← {p}.',
+            tipWeekLost: 'أيام السلسلة الأسبوعية: {v}/{c}. لم يعد بإمكانها بلوغ {c} هذا الأسبوع.',
+            tipMonth: 'أيام السلسلة الشهرية: {v}/{c} ← {p}.',
+            tipMonthLost: 'أيام السلسلة الشهرية: {v}/{c}. لم يعد بإمكانها بلوغ {c} هذا الشهر.',
+            tipSpinReady: 'لديك لفّة مجانية في عجلة الحظ. اضغط على الصف للانتقال إليها.',
+            tipSpinIn: 'تصل اللفّة المجانية التالية الساعة {h} (تعود بعد 30 دقيقة من السابقة).',
+            tipSpinUnknown: 'لا تعرف اللوحة بعدُ متى يحين دورك: تعرف ذلك بمجرد أن يحمّل Kolex عجلة الحظ، وهي تابعة لفئة Counter-Strike. اضغط على الصف للانتقال إليها.',
+            tipExtra: 'مهمة مكتملة لم تُستلم بعد ({periodo}): {p}. استلمها في Quests لفئة {cat} أو من إشعار «Quest complete» في الموقع. اضغط على الصف للانتقال إلى الفئة.',
+            daily: 'يومية',
+            weekly: 'أسبوعية',
+            monthly: 'شهرية',
+            achievements: 'إنجاز',
+            pack1: 'حزمة واحدة',
+            packN: 'حزمة ×{n}',
+            card1: 'بطاقة واحدة',
+            cardN: 'بطاقة ×{n}',
+            infoTitle: 'Kolex Daily Checklist',
+            infoName: 'الاسم:',
+            infoVersion: 'الإصدار:',
+            infoAuthor: 'المؤلف:',
+            infoGitHub: 'GitHub:',
+            infoDescription: 'الوصف',
+            infoDescriptionText: 'يمنح Kolex مكافأةً على مهمة يومية للدخول —«{login}»— في كل فئة فيها مهام (عند كتابة هذا: Counter-Strike وKings League وEsports World Cup)، كلٌّ بعملتها، ويجب استلامها يدويًا بالدخول إلى تلك الفئة. وفوق ذلك، كل يوم تستلمه يُحتسب في سلسلتَي تلك الفئة الأسبوعية والشهرية، وهما أعلى المهام مكافأةً: تفويت يوم واحد قد يحرمك منهما. تخبرك هذه اللوحة، في أي صفحة من Kolex، بالفئات التي بقي عليك استلامها اليوم، ومتى تعود اللفّة المجانية في عجلة الحظ، وكم بقي حتى إعادة التعيين، وتنبّهك عند بدء اليوم الجديد.',
+            infoHow: 'كيف تعمل',
+            mDia: 'يبدأ يوم Kolex الساعة {corte} UTC —أي الساعة {h} بتوقيتك—. في تلك الساعة تعود المهام اليومية إلى الصفر ويمكن استلام «{login}» من جديد. أما العدّ التنازلي الذي يعرضه الموقع في Quests → Daily فيصل إلى الصفر قبل ذلك، الساعة 00:00 UTC، لكن المهام تبقى حتى {corte} كما تركتها.',
+            mLectura: 'لا تطلب اللوحة شيئًا من تلقاء نفسها: تقرأ ما يحتفظ به تطبيق Kolex نفسه في ذاكرته لعرض صفحاته، وتعلم فورًا بما يتغيّر —استلام، أو لفّة في عجلة الحظ، أو مهمة تكتمل—. عند فتح Kolex، لا يحمّل التطبيق إلا الفئة التي أنت فيها؛ أما الفئات الأخرى فتحتفظ اللوحة بآخر ما قرأته عنها، وبعد إعادة التعيين تعرضها بحالة «معلّق» حتى تفتحها أو تضغط ↻.',
+            mRefresco: 'يطلب الزر ↻ من التطبيق أن يعيد طلب مهامك وعجلة الحظ، كما يفعل عندما تدخل من جديد. وإذا لم تكن إحدى الفئات في ذاكرته وكنت في الصفحة الرئيسية أو في Quests، يفتحها بزرّها في الشريط الجانبي، واحدةً تلو الأخرى، وعند الانتهاء يعيدك إلى الفئة التي كنت فيها: سترى الموقع يبدّل الفئة لحظةً. أما في الصفحات الأخرى فلا يفعل ذلك، لأن تبديل الفئة قد يُخرجك من مكانك، ويخبرك بالفئات التي بقيت دون قراءة. لا يعمل إلا حين تضغطه: لا شيء يكرّره من تلقاء نفسه.',
+            mCobro: 'لا تستلم اللوحة ولا تدير عجلة الحظ نيابةً عنك أبدًا. الضغط على صف لا يفعل سوى نقلك إلى الفئة أو إلى عجلة الحظ؛ أما «Claim Reward» فتضغطه أنت. تحظر شروط Kolex أن تستخدم البوتات أو السكربتات في الموقع وأن «تزرع» المكافآت، وهذه اللوحة تكتفي بالتنبيه.',
+            mRacha: 'عند تمرير الفأرة فوق فئة ترى حال سلسلتها: الأيام التي استلمتها هذا الأسبوع وهذا الشهر، وجائزة كل سلسلة، وهل لا يزال بإمكانك إكمالها.',
+            mRuleta: 'تعود اللفّة المجانية في عجلة الحظ بعد 30 دقيقة من السابقة. وتعرف اللوحة ذلك بمجرد أن يعرفه التطبيق: عند تحميل عجلة الحظ، وهي تابعة لفئة Counter-Strike، وبعد كل لفّة مباشرةً. وعند الضغط على صفّها، تنتقل اللوحة أولًا إلى Counter-Strike ثم تفتح عجلة الحظ، لأن Kolex لا يعرضها إلا حين تكون هذه الفئة نشطة.',
+            mAviso: 'يحتاج التنبيه إلى علامة تبويب مفتوحة على Kolex: لا يستطيع سكربت في المتصفح إيقاظ صفحة مغلقة. وإذا كانت علامة التبويب في الخلفية، فسترى الإشارة في عنوانها وتظهر نافذة الحوار عند عودتك.',
+            infoPrivacy: 'الخصوصية',
+            infoPrivacyText: 'تُحفظ إعداداتك —زاوية اللوحة، والتنبيه— وآخر ما قُرئ من كل فئة في متصفحك فقط. لا يرسل السكربت طلبات خاصة به ولا يمسّ جلستك: يقرأ ما ينزّله Kolex أصلًا، والزر ↻ لا يفعل سوى أن يطلب من التطبيق نفسه تكرار استعلاماته. لا توجد أطراف ثالثة، ولا يُرسَل أي شيء إلى مؤلف السكربت.',
+            accept: 'موافق',
+        },
+        hi: {
+            title: 'Kolex · आज',
+            summary: '{login} {v}/{c}',
+            resetAt: 'रीसेट {h} पर · {r} में',
+            durM: '{m} मि',
+            durH: '{h} घं',
+            durHM: '{h} घं {m} मि',
+            pending: 'बाकी',
+            claim: 'क्लेम करें',
+            spin: 'फ़्री स्पिन',
+            spinReady: 'तैयार!',
+            spinIn: '{r} में',
+            noCats: 'मुझे अभी तक “{login}” वाली कोई श्रेणी नहीं दिखी। मिशन वाली किसी श्रेणी में जाएँ, पैनल उसे नोट कर लेगा।',
+            bandOne: 'Kolex पर नया दिन: आपको अभी 1 श्रेणी में “{login}” क्लेम करना है।',
+            bandMany: 'Kolex पर नया दिन: आपको अभी {n} श्रेणियों में “{login}” क्लेम करना है।',
+            bandClose: 'देखा हुआ मार्क करने के लिए दबाएँ।',
+            dialog: 'Kolex: नया दिन शुरू हो गया ({h})। इनमें अभी “{login}” क्लेम करना बाकी है: {lista}।',
+            alertOn: 'रीसेट पर मुझे सूचना दें ({h})',
+            move: 'पैनल को दूसरे कोने में ले जाएँ',
+            info: 'और जानें',
+            fold: 'पैनल को समेटें या फैलाएँ',
+            refresh: 'फिर से पढ़ें: Kolex से आपके मिशन और व्हील दोबारा लोड करने को कहता है। होम पेज पर या Quests में, यह उन श्रेणियों को भी एक-एक करके खोलता है जो ऐप की मेमोरी में नहीं हैं, और आपको उसी श्रेणी में छोड़ देता है जिसमें आप थे।',
+            refreshDone: 'अभी पढ़ा गया।',
+            refreshMissing: 'नहीं पढ़ी गईं: {lista}। इन्हें खोलें, या होम पेज पर या Quests में ↻ दबाएँ।',
+            refreshNoApp: 'इस पेज पर मुझे Kolex ऐप की मेमोरी नहीं मिल रही। कोई श्रेणी खोलें, आपके उसमें जाते ही पैनल उसे पढ़ लेगा।',
+            tipSummary: 'आज कितनी श्रेणियों में “{login}” का क्लेम हो चुका है, उन श्रेणियों में से जिनमें यह मिशन है। Kolex का दिन {corte} से {corte} UTC तक चलता है: आपके समय के अनुसार {h}।',
+            tipAlert: 'रीसेट के समय, अगर Kolex किसी टैब में खुला है, तो पैनल आपको एक डायलॉग, टैब के शीर्षक पर एक निशान और यहाँ एक बैनर से सूचना देता है। अगर टैब बैकग्राउंड में है, तो डायलॉग आपके लौटने तक इंतज़ार करता है। कई टैब खुले हों, तब भी डायलॉग सिर्फ़ एक बार दिखता है।',
+            tipDone: 'आज {h} पर क्लेम किया गया: {p}।',
+            tipClaim: 'क्लेम के लिए तैयार: {p}। श्रेणी पर जाने के लिए पंक्ति दबाएँ; वहाँ साइट आपको “Claim Reward” का विकल्प देती है।',
+            tipTodo: 'पिछले रीसेट ({h}) के बाद से क्लेम नहीं किया गया। श्रेणी पर जाने के लिए पंक्ति दबाएँ: वहाँ पहुँचते ही साइट आपको “Claim Reward” का विकल्प देती है।',
+            tipTodoPrize: 'पिछले रीसेट ({h}) के बाद से क्लेम नहीं किया गया: {p}। श्रेणी पर जाने के लिए पंक्ति दबाएँ: वहाँ पहुँचते ही साइट आपको “Claim Reward” का विकल्प देती है।',
+            tipWeek: 'साप्ताहिक स्ट्रीक: {v}/{c} दिन → {p}।',
+            tipWeekLost: 'साप्ताहिक स्ट्रीक: {v}/{c} दिन। इस हफ़्ते यह अब {c} तक नहीं पहुँच सकती।',
+            tipMonth: 'मासिक स्ट्रीक: {v}/{c} दिन → {p}।',
+            tipMonthLost: 'मासिक स्ट्रीक: {v}/{c} दिन। इस महीने यह अब {c} तक नहीं पहुँच सकती।',
+            tipSpinReady: 'व्हील पर आपके पास एक फ़्री स्पिन है। वहाँ जाने के लिए पंक्ति दबाएँ।',
+            tipSpinIn: 'अगला फ़्री स्पिन {h} पर मिलेगा (यह पिछले स्पिन के 30 मिनट बाद लौटता है)।',
+            tipSpinUnknown: 'पैनल को अभी पता नहीं कि आपकी बारी कब आएगी: Kolex जैसे ही व्हील लोड करता है, जो Counter-Strike श्रेणी का है, उसे पता चल जाता है। वहाँ जाने के लिए पंक्ति दबाएँ।',
+            tipExtra: 'मिशन पूरा हुआ, पर अभी क्लेम नहीं किया गया ({periodo}): {p}। इसे {cat} के Quests में या साइट की “Quest complete” सूचना में क्लेम करें। श्रेणी पर जाने के लिए पंक्ति दबाएँ।',
+            daily: 'दैनिक',
+            weekly: 'साप्ताहिक',
+            monthly: 'मासिक',
+            achievements: 'उपलब्धि',
+            pack1: '1 पैक',
+            packN: '{n} पैक',
+            card1: '1 कार्ड',
+            cardN: '{n} कार्ड',
+            infoTitle: 'Kolex Daily Checklist',
+            infoName: 'नाम:',
+            infoVersion: 'संस्करण:',
+            infoAuthor: 'लेखक:',
+            infoGitHub: 'GitHub:',
+            infoDescription: 'विवरण',
+            infoDescriptionText: 'मिशन वाली हर श्रेणी में Kolex लॉग इन करने का एक दैनिक मिशन देता है —“{login}”— (यह लिखते समय: Counter-Strike, Kings League और Esports World Cup), जिसका इनाम हर श्रेणी की अपनी मुद्रा में मिलता है, और उसे उस श्रेणी में जाकर ख़ुद क्लेम करना पड़ता है। इसके अलावा, क्लेम किया गया हर दिन उस श्रेणी की साप्ताहिक और मासिक स्ट्रीक में जुड़ता है, जो सबसे ज़्यादा इनाम वाले मिशन हैं: एक दिन छूट जाए तो दोनों हाथ से निकल सकती हैं। यह पैनल Kolex के किसी भी पेज पर बताता है कि आज किन श्रेणियों में क्लेम बाकी है, व्हील का फ़्री स्पिन कब लौटेगा और रीसेट में कितना समय बचा है, और नया दिन शुरू होने पर आपको सूचना देता है।',
+            infoHow: 'यह कैसे काम करता है',
+            mDia: 'Kolex का दिन {corte} UTC पर शुरू होता है —आपके समय के अनुसार {h}—। उस समय दैनिक मिशन फिर से शून्य हो जाते हैं और “{login}” को फिर से क्लेम किया जा सकता है। साइट Quests → Daily में जो उलटी गिनती दिखाती है, वह पहले ही, 00:00 UTC पर, शून्य हो जाती है, लेकिन {corte} तक मिशन वैसे ही रहते हैं जैसे आपने छोड़े थे।',
+            mLectura: 'पैनल अपनी तरफ़ से कुछ नहीं माँगता: वह वही पढ़ता है जो Kolex का अपना ऐप अपने पेज दिखाने के लिए पहले से मेमोरी में रखता है, और जो भी बदलता है —कोई क्लेम, व्हील का कोई स्पिन, कोई मिशन पूरा होना— उसकी ख़बर उसे तुरंत मिल जाती है। Kolex खोलने पर ऐप सिर्फ़ उसी श्रेणी को लोड करता है जिसमें आप हैं; दूसरी श्रेणियों के लिए पैनल वही रखता है जो उसने आख़िरी बार पढ़ा था, और रीसेट के बाद उन्हें तब तक “बाकी” दिखाता है जब तक आप उन्हें खोल न लें या ↻ न दबा दें।',
+            mRefresco: '↻ बटन ऐप से कहता है कि वह आपके मिशन और व्हील दोबारा मँगाए, जैसा वह दोबारा आने पर करता। अगर कोई श्रेणी उसकी मेमोरी में नहीं है और आप होम पेज पर या Quests में हैं, तो वह उसे साइडबार के उसके बटन से खोलता है, एक-एक करके, और ख़त्म होने पर आपको उसी श्रेणी में लौटा देता है जिसमें आप थे: आपको एक पल के लिए साइट की श्रेणी बदलती दिखेगी। दूसरे पेजों पर वह ऐसा नहीं करता, क्योंकि श्रेणी बदलने से आप अपनी जगह से हट सकते हैं, और वह बताता है कि कौन-सी श्रेणियाँ बिना पढ़े रह गईं। यह सिर्फ़ तभी काम करता है जब आप इसे दबाते हैं: कोई भी चीज़ इसे अपने-आप नहीं दोहराती।',
+            mCobro: 'पैनल कभी आपकी जगह क्लेम या स्पिन नहीं करता। किसी पंक्ति को दबाने से आप बस श्रेणी या व्हील तक पहुँचते हैं; “Claim Reward” आप ख़ुद दबाते हैं। Kolex की शर्तें साइट पर बॉट या स्क्रिप्ट इस्तेमाल करने और इनाम “फ़ार्म करने” से मना करती हैं, और यह पैनल सिर्फ़ सूचना देने तक सीमित रहता है।',
+            mRacha: 'किसी श्रेणी पर माउस ले जाने पर आपको उसकी स्ट्रीक का हाल दिखता है: इस हफ़्ते और इस महीने क्लेम किए गए दिन, हर स्ट्रीक का इनाम, और क्या आप उसे अब भी पूरा कर सकते हैं।',
+            mRuleta: 'व्हील का फ़्री स्पिन पिछले स्पिन के 30 मिनट बाद लौटता है। ऐप को पता चलते ही पैनल को भी पता चल जाता है: व्हील लोड होने पर, जो Counter-Strike श्रेणी का है, और हर स्पिन के ठीक बाद। उसकी पंक्ति दबाने पर पैनल पहले Counter-Strike पर जाता है और फिर व्हील खोलता है: Kolex व्हील सिर्फ़ तभी दिखाता है जब यही श्रेणी चुनी हो।',
+            mAviso: 'सूचना के लिए Kolex का एक टैब खुला होना चाहिए: ब्राउज़र की कोई स्क्रिप्ट बंद पेज को जगा नहीं सकती। अगर टैब बैकग्राउंड में है, तो आपको उसके शीर्षक पर निशान दिखेगा और लौटने पर डायलॉग दिखेगा।',
+            infoPrivacy: 'गोपनीयता',
+            infoPrivacyText: 'आपकी सेटिंग —पैनल का कोना, सूचना— और हर श्रेणी से आख़िरी बार पढ़ी गई जानकारी सिर्फ़ आपके ब्राउज़र में सेव होती है। स्क्रिप्ट अपनी ओर से कोई अनुरोध नहीं भेजती और आपके सेशन को नहीं छूती: वह वही पढ़ती है जो Kolex पहले से डाउनलोड करता है, और ↻ बस ऐप से ही कहता है कि वह अपनी क्वेरी दोहराए। कोई तीसरा पक्ष नहीं है, और स्क्रिप्ट के लेखक को कुछ भी नहीं भेजा जाता।',
+            accept: 'ठीक है',
+        },
+        id: {
+            title: 'Kolex · hari ini',
+            summary: '{login} {v}/{c}',
+            resetAt: 'Reset pukul {h} · {r} lagi',
+            durM: '{m} mnt',
+            durH: '{h} j',
+            durHM: '{h} j {m} mnt',
+            pending: 'Belum',
+            claim: 'Klaim',
+            spin: 'Putaran gratis',
+            spinReady: 'Siap!',
+            spinIn: '{r} lagi',
+            noCats: 'Aku belum melihat kategori mana pun dengan “{login}”. Buka kategori yang punya misi, dan panel akan mencatatnya.',
+            bandOne: 'Hari baru di Kolex: kamu masih harus mengklaim “{login}” di 1 kategori.',
+            bandMany: 'Hari baru di Kolex: kamu masih harus mengklaim “{login}” di {n} kategori.',
+            bandClose: 'Klik untuk menandainya sudah dilihat.',
+            dialog: 'Kolex: hari baru sudah dimulai ({h}). Kamu masih harus mengklaim “{login}” di: {lista}.',
+            alertOn: 'Ingatkan aku saat reset ({h})',
+            move: 'Pindahkan panel ke sudut lain',
+            info: 'Selengkapnya',
+            fold: 'Ciutkan atau luaskan panel',
+            refresh: 'Baca ulang: meminta Kolex memuat ulang misi dan roda keberuntunganmu. Di beranda atau di Quests, panel juga membuka satu per satu kategori yang belum ada di memori aplikasi, lalu mengembalikanmu ke kategori tempatmu tadi.',
+            refreshDone: 'Baru saja dibaca.',
+            refreshMissing: 'Belum terbaca: {lista}. Buka kategorinya, atau klik ↻ di beranda atau di Quests.',
+            refreshNoApp: 'Aku tidak menemukan memori aplikasi Kolex di halaman ini. Buka sebuah kategori, dan panel akan membacanya saat kamu masuk.',
+            tipSummary: 'Kategori tempat “{login}” sudah diklaim hari ini, dari semua kategori yang memilikinya. Hari Kolex berlangsung dari {corte} sampai {corte} UTC: pukul {h} di zona waktumu.',
+            tipAlert: 'Saat reset, jika Kolex terbuka di salah satu tab, panel memberitahumu dengan dialog, tanda di judul tab, dan banner di sini. Jika tab-nya ada di latar belakang, dialog menunggu sampai kamu kembali. Jika beberapa tab terbuka, dialog hanya muncul sekali.',
+            tipDone: 'Diklaim hari ini pukul {h}: {p}.',
+            tipClaim: 'Siap diklaim: {p}. Klik barisnya untuk ke kategori itu; di sana situs menawarkan “Claim Reward”.',
+            tipTodo: 'Belum diklaim sejak reset terakhir ({h}). Klik barisnya untuk ke kategori itu: begitu kamu masuk, situs menawarkan “Claim Reward”.',
+            tipTodoPrize: 'Belum diklaim sejak reset terakhir ({h}): {p}. Klik barisnya untuk ke kategori itu: begitu kamu masuk, situs menawarkan “Claim Reward”.',
+            tipWeek: 'Streak mingguan: {v}/{c} hari → {p}.',
+            tipWeekLost: 'Streak mingguan: {v}/{c} hari. Minggu ini sudah tidak bisa mencapai {c}.',
+            tipMonth: 'Streak bulanan: {v}/{c} hari → {p}.',
+            tipMonthLost: 'Streak bulanan: {v}/{c} hari. Bulan ini sudah tidak bisa mencapai {c}.',
+            tipSpinReady: 'Kamu punya satu putaran gratis di roda keberuntungan. Klik barisnya untuk ke sana.',
+            tipSpinIn: 'Putaran gratis berikutnya tersedia pukul {h} (kembali 30 menit setelah putaran sebelumnya).',
+            tipSpinUnknown: 'Panel belum tahu kapan giliranmu: panel akan tahu begitu Kolex memuat roda keberuntungan, yang ada di kategori Counter-Strike. Klik barisnya untuk ke sana.',
+            tipExtra: 'Misi selesai dan belum diklaim ({periodo}): {p}. Klaim di Quests {cat} atau di pemberitahuan “Quest complete” dari situs. Klik barisnya untuk ke kategori itu.',
+            daily: 'harian',
+            weekly: 'mingguan',
+            monthly: 'bulanan',
+            achievements: 'pencapaian',
+            pack1: '1 pak',
+            packN: '{n} pak',
+            card1: '1 kartu',
+            cardN: '{n} kartu',
+            infoTitle: 'Kolex Daily Checklist',
+            infoName: 'Nama:',
+            infoVersion: 'Versi:',
+            infoAuthor: 'Pembuat:',
+            infoGitHub: 'GitHub:',
+            infoDescription: 'Deskripsi',
+            infoDescriptionText: 'Kolex memberi hadiah lewat misi harian untuk masuk —“{login}”— di setiap kategori yang punya misi (saat tulisan ini dibuat: Counter-Strike, Kings League, dan Esports World Cup), masing-masing dalam mata uangnya sendiri, dan hadiahnya harus diklaim manual dengan membuka kategori itu. Selain itu, setiap hari yang diklaim ikut dihitung untuk streak mingguan dan bulanan kategori tersebut, yaitu misi dengan hadiah terbesar: melewatkan satu hari bisa membuatmu kehilangan keduanya. Panel ini memberitahumu, di halaman Kolex mana pun, kategori mana yang belum kamu klaim hari ini, kapan putaran gratis roda keberuntungan kembali, dan berapa lama lagi sampai reset, serta mengingatkanmu saat hari baru dimulai.',
+            infoHow: 'Cara kerjanya',
+            mDia: 'Hari Kolex dimulai pukul {corte} UTC —pukul {h} di zona waktumu—. Pada jam itu misi harian kembali ke nol dan “{login}” bisa diklaim lagi. Hitung mundur yang ditampilkan situs di Quests → Daily mencapai nol lebih awal, pukul 00:00 UTC, tetapi sampai pukul {corte} misi-misinya tetap seperti saat kamu meninggalkannya.',
+            mLectura: 'Panel tidak meminta apa pun sendiri: ia membaca apa yang sudah ada di memori aplikasi Kolex untuk menampilkan halamannya, dan langsung tahu setiap ada perubahan —klaim, putaran roda keberuntungan, misi yang selesai—. Saat kamu membuka Kolex, aplikasi hanya memuat kategori tempatmu berada; untuk kategori lain, panel memakai data terakhir yang dibacanya, dan setelah reset menandainya “Belum” sampai kamu membukanya atau mengklik ↻.',
+            mRefresco: 'Tombol ↻ meminta aplikasi mengambil ulang misi dan roda keberuntunganmu, seperti saat kamu masuk lagi. Jika ada kategori yang belum ada di memorinya dan kamu sedang di beranda atau di Quests, panel membukanya satu per satu lewat tombolnya di bilah samping, lalu setelah selesai mengembalikanmu ke kategori semula: kamu akan melihat situs berganti kategori sebentar. Di halaman lain hal ini tidak dilakukan, karena berganti kategori bisa membawamu keluar dari tempatmu sekarang, dan panel memberitahumu kategori mana yang belum terbaca. Tombol ini hanya bekerja saat kamu mengkliknya: tidak ada yang mengulanginya secara otomatis.',
+            mCobro: 'Panel ini tidak pernah mengklaim atau memutar roda untukmu. Mengklik baris hanya membawamu ke kategori atau ke roda keberuntungan; “Claim Reward” kamu sendiri yang mengkliknya. Ketentuan Kolex melarang penggunaan bot atau skrip di situs dan “memanen” hadiah, dan panel ini tetap di sisi memberi peringatan.',
+            mRacha: 'Saat kursor diarahkan ke sebuah kategori, kamu bisa melihat perkembangan streak-nya: hari yang sudah diklaim minggu ini dan bulan ini, hadiah tiap streak, dan apakah kamu masih bisa menyelesaikannya.',
+            mRuleta: 'Putaran gratis roda keberuntungan kembali 30 menit setelah putaran sebelumnya. Panel tahu begitu aplikasi tahu: saat roda keberuntungan dimuat, yang ada di kategori Counter-Strike, dan tepat setelah setiap putaran. Saat barisnya diklik, panel lebih dulu pindah ke Counter-Strike, lalu membuka roda keberuntungan: Kolex hanya menyediakannya saat kategori itu aktif.',
+            mAviso: 'Pengingat ini butuh tab Kolex yang terbuka: skrip browser tidak bisa membangunkan halaman yang sudah ditutup. Jika tab-nya ada di latar belakang, kamu akan melihat tanda di judulnya dan dialog muncul saat kamu kembali.',
+            infoPrivacy: 'Privasi',
+            infoPrivacyText: 'Pengaturanmu —sudut panel, pengingat— dan data terakhir yang dibaca dari tiap kategori hanya disimpan di browsermu. Skrip ini tidak membuat permintaan sendiri dan tidak menyentuh sesimu: ia membaca apa yang sudah diunduh Kolex, dan ↻ hanya meminta aplikasi itu sendiri mengulang permintaannya. Tidak ada pihak ketiga, dan tidak ada yang dikirim ke pembuat skrip.',
+            accept: 'Oke',
+        },
+        th: {
+            title: 'Kolex · วันนี้',
+            summary: '{login} {v}/{c}',
+            resetAt: 'รีเซ็ตเวลา {h} · อีก {r}',
+            durM: '{m} นาที',
+            durH: '{h} ชม.',
+            durHM: '{h} ชม. {m} นาที',
+            pending: 'ยังไม่รับ',
+            claim: 'รับเลย',
+            spin: 'หมุนฟรี',
+            spinReady: 'พร้อมแล้ว!',
+            spinIn: 'อีก {r}',
+            noCats: 'ยังไม่เห็นหมวดหมู่ใดที่มี “{login}” เลย เข้าไปในหมวดหมู่ที่มีภารกิจ แล้วแผงจะบันทึกไว้',
+            bandOne: 'วันใหม่ของ Kolex: ยังเหลือ “{login}” ที่ต้องรับใน 1 หมวดหมู่',
+            bandMany: 'วันใหม่ของ Kolex: ยังเหลือ “{login}” ที่ต้องรับใน {n} หมวดหมู่',
+            bandClose: 'กดเพื่อรับทราบ',
+            dialog: 'Kolex: วันใหม่เริ่มแล้ว ({h}) ยังเหลือ “{login}” ที่ต้องรับใน: {lista}',
+            alertOn: 'แจ้งเตือนเมื่อรีเซ็ต ({h})',
+            move: 'ย้ายแผงไปมุมอื่น',
+            info: 'ดูเพิ่มเติม',
+            fold: 'ย่อหรือขยายแผง',
+            refresh: 'อ่านใหม่: ขอให้ Kolex โหลดภารกิจและวงล้อใหม่ ถ้าอยู่ที่หน้าแรกหรือใน Quests จะเปิดหมวดหมู่ที่แอปยังไม่มีในหน่วยความจำทีละหมวด แล้วพากลับมาที่หมวดหมู่เดิม',
+            refreshDone: 'เพิ่งอ่านเมื่อครู่',
+            refreshMissing: 'ยังไม่ได้อ่าน: {lista} เปิดหมวดหมู่เหล่านั้น หรือกด ↻ ที่หน้าแรกหรือใน Quests',
+            refreshNoApp: 'ไม่พบหน่วยความจำของแอป Kolex ในหน้านี้ เปิดหมวดหมู่ใดหมวดหมู่หนึ่ง แล้วแผงจะอ่านเมื่อเข้าไป',
+            tipSummary: 'หมวดหมู่ที่รับ “{login}” แล้ววันนี้ จากหมวดหมู่ทั้งหมดที่มีภารกิจนี้ วันของ Kolex นับจาก {corte} ถึง {corte} UTC: คือ {h} ตามเวลาท้องถิ่น',
+            tipAlert: 'เมื่อถึงเวลารีเซ็ต ถ้าเปิด Kolex ไว้ในแท็บใดแท็บหนึ่ง แผงจะแจ้งเตือนด้วยกล่องโต้ตอบ เครื่องหมายบนชื่อแท็บ และแถบแจ้งเตือนตรงนี้ ถ้าแท็บอยู่เบื้องหลัง กล่องโต้ตอบจะรอจนกว่าจะกลับมา ถ้าเปิดไว้หลายแท็บ กล่องโต้ตอบจะขึ้นแค่ครั้งเดียว',
+            tipDone: 'รับแล้ววันนี้เวลา {h}: {p}',
+            tipClaim: 'พร้อมรับ: {p} กดที่แถวเพื่อไปยังหมวดหมู่ ที่นั่นเว็บจะแสดง “Claim Reward” ให้',
+            tipTodo: 'ยังไม่ได้รับตั้งแต่รีเซ็ตครั้งล่าสุด ({h}) กดที่แถวเพื่อไปยังหมวดหมู่: พอเข้าไป เว็บจะแสดง “Claim Reward” ให้',
+            tipTodoPrize: 'ยังไม่ได้รับตั้งแต่รีเซ็ตครั้งล่าสุด ({h}): {p} กดที่แถวเพื่อไปยังหมวดหมู่: พอเข้าไป เว็บจะแสดง “Claim Reward” ให้',
+            tipWeek: 'สตรีครายสัปดาห์: {v}/{c} วัน → {p}',
+            tipWeekLost: 'สตรีครายสัปดาห์: {v}/{c} วัน สัปดาห์นี้ไปไม่ถึง {c} แล้ว',
+            tipMonth: 'สตรีครายเดือน: {v}/{c} วัน → {p}',
+            tipMonthLost: 'สตรีครายเดือน: {v}/{c} วัน เดือนนี้ไปไม่ถึง {c} แล้ว',
+            tipSpinReady: 'มีสิทธิ์หมุนวงล้อฟรี 1 ครั้ง กดที่แถวเพื่อไปที่วงล้อ',
+            tipSpinIn: 'หมุนฟรีครั้งถัดไปได้เวลา {h} (กลับมาใหม่ 30 นาทีหลังครั้งก่อน)',
+            tipSpinUnknown: 'แผงยังไม่รู้ว่าจะถึงตาเมื่อไร: จะรู้ทันทีที่ Kolex โหลดวงล้อ ซึ่งอยู่ในหมวดหมู่ Counter-Strike กดที่แถวเพื่อไปที่วงล้อ',
+            tipExtra: 'ภารกิจสำเร็จแล้วแต่ยังไม่ได้รับ ({periodo}): {p} รับได้ที่ Quests ของ {cat} หรือที่การแจ้งเตือน “Quest complete” ของเว็บ กดที่แถวเพื่อไปยังหมวดหมู่',
+            daily: 'รายวัน',
+            weekly: 'รายสัปดาห์',
+            monthly: 'รายเดือน',
+            achievements: 'ความสำเร็จ',
+            pack1: '1 แพ็ก',
+            packN: '{n} แพ็ก',
+            card1: 'การ์ด 1 ใบ',
+            cardN: 'การ์ด {n} ใบ',
+            infoTitle: 'Kolex Daily Checklist',
+            infoName: 'ชื่อ:',
+            infoVersion: 'เวอร์ชัน:',
+            infoAuthor: 'ผู้สร้าง:',
+            infoGitHub: 'GitHub:',
+            infoDescription: 'คำอธิบาย',
+            infoDescriptionText: 'Kolex มีภารกิจรายวันที่ให้รางวัลเมื่อเข้าสู่ระบบ —“{login}”— ในทุกหมวดหมู่ที่มีภารกิจ (ขณะที่เขียนนี้ ได้แก่ Counter-Strike, Kings League และ Esports World Cup) แต่ละหมวดหมู่จ่ายเป็นสกุลเงินของตัวเอง และต้องเข้าไปกดรับเองในหมวดหมู่นั้น นอกจากนี้ ทุกวันที่รับจะนับรวมในสตรีครายสัปดาห์และรายเดือนของหมวดหมู่นั้น ซึ่งเป็นภารกิจที่ให้รางวัลมากที่สุด: พลาดไปวันเดียวอาจทำให้ไม่ได้ทั้งสองอย่าง แผงนี้บอกได้จากทุกหน้าของ Kolex ว่าวันนี้ยังเหลือหมวดหมู่ไหนที่ต้องรับ หมุนวงล้อฟรีได้อีกเมื่อไร และเหลือเวลาอีกเท่าไรก่อนรีเซ็ต แล้วจะแจ้งเตือนเมื่อวันใหม่เริ่มต้น',
+            infoHow: 'วิธีการทำงาน',
+            mDia: 'วันของ Kolex เริ่มเวลา {corte} UTC —คือ {h} ตามเวลาท้องถิ่น— เวลานั้นภารกิจรายวันจะกลับเป็นศูนย์ และรับ “{login}” ได้อีกครั้ง ตัวนับถอยหลังที่เว็บแสดงใน Quests → Daily จะถึงศูนย์เร็วกว่านั้น คือเวลา 00:00 UTC แต่จนถึง {corte} ภารกิจยังคงอยู่อย่างที่ทิ้งไว้',
+            mLectura: 'แผงไม่ได้ร้องขออะไรเอง: อ่านจากสิ่งที่แอป Kolex เก็บไว้ในหน่วยความจำอยู่แล้วเพื่อแสดงหน้าเว็บ และรู้ทันทีเมื่อมีอะไรเปลี่ยน —การรับรางวัล การหมุนวงล้อ ภารกิจที่สำเร็จ— เมื่อเปิด Kolex แอปจะโหลดเฉพาะหมวดหมู่ที่อยู่ตอนนั้น ส่วนหมวดหมู่อื่น แผงจะใช้ข้อมูลล่าสุดที่อ่านไว้ และหลังรีเซ็ตจะถือว่าเป็น “ยังไม่รับ” จนกว่าจะเปิดหมวดหมู่นั้นหรือกด ↻',
+            mRefresco: 'ปุ่ม ↻ ขอให้แอปดึงภารกิจและวงล้อใหม่ เหมือนตอนเข้ามาใหม่ ถ้ามีหมวดหมู่ที่ยังไม่อยู่ในหน่วยความจำ และกำลังอยู่ที่หน้าแรกหรือใน Quests แผงจะเปิดหมวดหมู่นั้นด้วยปุ่มในแถบด้านข้างทีละหมวด แล้วพากลับมาที่หมวดหมู่เดิมเมื่อเสร็จ: จะเห็นเว็บสลับหมวดหมู่ครู่หนึ่ง ในหน้าอื่นจะไม่ทำแบบนี้ เพราะการสลับหมวดหมู่อาจพาออกจากหน้าที่อยู่ และจะบอกว่าหมวดหมู่ไหนยังไม่ได้อ่าน ปุ่มนี้ทำงานเฉพาะตอนที่กดเท่านั้น: ไม่มีอะไรทำซ้ำให้เองอัตโนมัติ',
+            mCobro: 'แผงนี้ไม่เคยกดรับรางวัลหรือหมุนวงล้อแทน การกดที่แถวแค่พาไปยังหมวดหมู่หรือวงล้อ ส่วน “Claim Reward” ต้องกดเอง ข้อกำหนดของ Kolex ห้ามใช้บอตหรือสคริปต์บนเว็บ และห้าม “ฟาร์ม” รางวัล แผงนี้จึงอยู่ฝั่งของการแจ้งเตือน',
+            mRacha: 'เมื่อชี้เมาส์ที่หมวดหมู่ จะเห็นความคืบหน้าของสตรีค: จำนวนวันที่รับแล้วในสัปดาห์นี้และเดือนนี้ รางวัลของแต่ละสตรีค และยังทำให้ครบได้อีกหรือไม่',
+            mRuleta: 'สิทธิ์หมุนวงล้อฟรีจะกลับมาอีกครั้ง 30 นาทีหลังจากครั้งก่อน แผงรู้ทันทีที่แอปรู้: ตอนที่วงล้อโหลด ซึ่งอยู่ในหมวดหมู่ Counter-Strike และทันทีหลังหมุนแต่ละครั้ง เมื่อกดที่แถวนี้ แผงจะสลับไปที่ Counter-Strike ก่อน แล้วจึงเปิดวงล้อ เพราะ Kolex มีวงล้อให้เฉพาะตอนที่เลือกหมวดหมู่นี้อยู่',
+            mAviso: 'การแจ้งเตือนต้องมีแท็บ Kolex เปิดอยู่: สคริปต์ของเบราว์เซอร์ปลุกหน้าที่ปิดไปแล้วไม่ได้ ถ้าแท็บอยู่เบื้องหลัง จะเห็นเครื่องหมายที่ชื่อแท็บ และกล่องโต้ตอบจะขึ้นเมื่อกลับมา',
+            infoPrivacy: 'ความเป็นส่วนตัว',
+            infoPrivacyText: 'การตั้งค่า —มุมของแผง การแจ้งเตือน— และข้อมูลล่าสุดที่อ่านจากแต่ละหมวดหมู่ จะเก็บไว้ในเบราว์เซอร์นี้เท่านั้น สคริปต์ไม่ส่งคำขอของตัวเองและไม่แตะต้องเซสชันการเข้าสู่ระบบ: อ่านสิ่งที่ Kolex ดาวน์โหลดมาอยู่แล้ว และ ↻ แค่ขอให้ตัวแอปเองส่งคำขอของมันซ้ำ ไม่มีบุคคลที่สาม และไม่มีอะไรถูกส่งไปยังผู้สร้างสคริปต์',
+            accept: 'ตกลง',
+        },
     };
+
+    // `{login}` es el nombre del Daily Login como lo enseña Kolex: si no se
+    // pasa, lo pone nombreLogin(). `{corte}`, la hora del corte en UTC.
+    //
+    // En árabe, cada texto que se mete en la frase —el nombre de la misión, las
+    // categorías, el premio, una hora— va aislado entre FSI y PDI (U+2068 y
+    // U+2069, invisibles): sin ellos, el algoritmo bidi del navegador lo
+    // mezcla con la puntuación de alrededor y unas comillas o un paréntesis
+    // pueden caer del lado que no es. Las cifras sueltas no lo necesitan.
+    const FSI = String.fromCharCode(0x2068);
+    const PDI = String.fromCharCode(0x2069);
+    function aislar(x) { return RTL && typeof x !== 'number' ? FSI + x + PDI : String(x); }
 
     function t(key, vars) {
         let s = (I18N[LANG] && I18N[LANG][key]) || I18N.en[key] || key;
-        if (vars) Object.keys(vars).forEach((k) => { s = s.split('{' + k + '}').join(String(vars[k])); });
+        if (vars) Object.keys(vars).forEach((k) => { s = s.split('{' + k + '}').join(aislar(vars[k])); });
+        if (s.indexOf('{login}') >= 0) s = s.split('{login}').join(aislar(nombreLogin()));
+        if (s.indexOf('{corte}') >= 0) s = s.split('{corte}').join(CORTE_TEXTO);
         return s;
     }
 
@@ -180,7 +905,7 @@
     const POS_KEY = 'kolex-checklist-pos';
     const FOLD_KEY = 'kolex-checklist-plegado';
     const ALERT_KEY = 'kolex-checklist-aviso';      // '0' = apagado; sin valor = encendido
-    const DAWN_KEY = 'kolex-checklist-amanecer';    // día (UTC) cuyo aviso ya saltó
+    const DAWN_KEY = 'kolex-checklist-amanecer';    // día de Kolex cuyo aviso ya saltó (su sello)
     const SEEN_KEY = 'kolex-checklist-visto';       // día cuya banda ya se dio por vista
     const STATE_V = 1;
 
@@ -224,41 +949,52 @@
     // ------------------------------------------------------------------
     // El reloj del día
     // ------------------------------------------------------------------
-    // Kolex corta a las 00:00 UTC: la API lo dice en `dailyEndAt`
-    // («2026-12-16T23:59:59.999Z») y la cuenta atrás de Quests → Daily llega a
-    // cero en ese mismo segundo. Se calcula con la medianoche UTC y, si alguna
-    // lectura de hoy trae otro corte, manda el del sitio: así un cambio de
-    // horario de Kolex no deja el panel mintiendo.
+    // Las misiones diarias de Kolex se reinician hacia las 04:00 UTC (las 10
+    // p.m. en México): ni a las 00:00 UTC que dicen la API y el sitio, ni a las
+    // 08:00 UTC que se supuso primero. Visto el 2026-12-17 en las tres
+    // categorías a la vez: a las 03:29:50 UTC, recién releídas, las diarias
+    // seguían siendo las del día 16 (el Daily Login de Counter-Strike, 48541,
+    // cobrado a las 18:36 UTC); a las 04:04:23 UTC eran misiones NUEVAS, con
+    // ids nuevos (48559–48576), a cero y con los tres Daily Login cobrables.
+    // Las 04:00 UTC son la hora en punto de ese tramo. Confirmado el 18: con
+    // este corte el aviso saltó a las 04:00 UTC, y a las 04:01:23 ya se cobraba
+    // el Daily Login nuevo (ids desde 48577). El segundo exacto no se ha visto.
+    // `dailyEndAt` vale «…T23:59:59.999Z» y la cuenta atrás de Quests → Daily
+    // llega a cero a las 00:00 UTC, pero a la 01:22 UTC de ese mismo día las
+    // diarias seguían cobradas: ninguno de los dos marca el reinicio, y
+    // `dailyEndAt` no mueve el corte. Las rachas cuadran: la semanal iba 4/7 el
+    // jueves y la mensual 17/28 el día 16. Si el corte siguiera el horario de
+    // verano de alguna zona, se movería una hora en marzo: mirarlo entonces.
     const DAY_MS = 86400000;
     const MIN_MS = 60000;
+    const CORTE_UTC_MS = 4 * 3600000;
+    // «04:00», para los textos que dicen la hora del corte en UTC ({corte}).
+    const CORTE_TEXTO = new Date(CORTE_UTC_MS).toISOString().slice(11, 16);
 
-    function medianocheUTC(ms) { return Math.floor(ms / DAY_MS) * DAY_MS; }
-
-    function ventana(now, s) {
-        let fin = medianocheUTC(now) + DAY_MS;
-        const misiones = (s || estado()).misiones;
-        Object.keys(misiones).forEach((id) => {
-            const f = misiones[id] && misiones[id].finDia;
-            if (f && f + 1 > now && f + 1 <= now + DAY_MS) fin = f + 1;
-        });
-        return { inicio: fin - DAY_MS, fin };
+    function ventana(now) {
+        const inicio = Math.floor((now - CORTE_UTC_MS) / DAY_MS) * DAY_MS + CORTE_UTC_MS;
+        return { inicio, fin: inicio + DAY_MS };
     }
 
-    function sello(ms) { return new Date(ms).toISOString().slice(0, 10); }
+    // Lleva la hora para que un día de Kolex no se confunda con el sello de una
+    // versión anterior, que cortaba a las 00:00 UTC y guardaba solo la fecha:
+    // con la fecha sola, el día de Kolex que empieza el 17 se daría por ya
+    // avisado con lo que guardó el corte de las 00:00 UTC de ese mismo 17.
+    function sello(ms) { return new Date(ms).toISOString().slice(0, 13); }
 
-    // La hora como la diga el idioma: en es-MX y en-US es de 12 horas («6:00
-    // p.m.», «6:00 PM»), que es como se dice el reinicio en México. Sin el cero
-    // delante: «06:00 p.m.» no lo escribe nadie.
+    // La hora como la diga el idioma: en es-MX y en-US es de 12 horas («10:00
+    // p.m.», «10:00 PM»), que es como se dice el reinicio en México. Sin el cero
+    // delante: «02:00 a.m.» no lo escribe nadie.
     function hora(ms) {
         return new Date(ms).toLocaleTimeString(LOCALE, { hour: 'numeric', minute: '2-digit' });
     }
 
     function duracion(ms) {
         const min = Math.max(0, Math.ceil(ms / MIN_MS));
-        if (min < 60) return min + ' min';
+        if (min < 60) return t('durM', { m: min });
         const h = Math.floor(min / 60);
         const m = min % 60;
-        return m ? h + ' h ' + m + ' min' : h + ' h';
+        return m ? t('durHM', { h, m }) : t('durH', { h });
     }
 
     // ------------------------------------------------------------------
@@ -273,8 +1009,10 @@
     //       progress: { min, max, claimAvailable, rewards } }. `min` es el
     //       progreso (3 de 7 = min 3, max 7), `completed` la hora del cobro y
     //       `rewards` el premio por moneda (silvercoins, coronas…).
-    //       El Daily Login es la diaria de `subGroup` «misc» y título «Daily
-    //       Login»; la semanal y la mensual del mismo título son sus rachas.
+    //       El Daily Login es la diaria de `subGroup` «misc» cuyo título repiten
+    //       la semanal y la mensual, que son sus rachas. El título viene en el
+    //       idioma de Kolex («Daily Login», «Inicio de sesión diario»…): ver
+    //       tituloLogin().
     //   GET /api/v1/categories/extended   → [{ id, name, slug, … }]
     //   GET /api/v1/spinner/user          → { data: { lastSpin, nextSpin, totalLeft } }
     //
@@ -306,8 +1044,47 @@
         }).join(' + ');
     }
 
-    function esLogin(q) {
-        return !!q && /daily\s*login/i.test(String(q.title || '')) && (!q.subGroup || q.subGroup === 'misc');
+    // El Daily Login se reconoce por su título: la misión no trae ningún campo
+    // de tipo (id, categoryId, title, description, subGroup, singleTier,
+    // progress, rewardResources, completed, y nada más). Pero el título llega
+    // TRADUCIDO por el servidor al idioma que tengas puesto en Kolex: con
+    // «Español» es «Inicio de sesión diario» (visto el 2026-12-17), y buscar
+    // «Daily Login» perdía las tres categorías en 12 de los 13 idiomas del
+    // sitio. Lo que no cambia con el idioma: la diaria, la semanal y la mensual
+    // de login comparten título, y ninguna otra misión de «misc» repite el suyo
+    // entre periodos, porque llevan la cifra dentro («Girar 1 vez», «Girar 100
+    // veces», «Girar 500 veces»). El inglés queda de respaldo, para una lectura
+    // que solo traiga la diaria.
+    function esMisc(q) {
+        return !!q && (!q.subGroup || q.subGroup === 'misc');
+    }
+
+    function tituloLogin(de) {
+        const titulos = (p) => de(p).filter(esMisc).map((q) => String(q.title || '')).filter(Boolean);
+        const sem = new Set(titulos('weekly'));
+        const mes = new Set(titulos('monthly'));
+        const diarias = Array.from(new Set(titulos('daily')));
+        const enLasDos = diarias.filter((x) => sem.has(x) && mes.has(x));
+        if (enLasDos.length === 1) return enLasDos[0];
+        const enAlguna = diarias.filter((x) => sem.has(x) || mes.has(x));
+        if (enAlguna.length === 1) return enAlguna[0];
+        return diarias.find((x) => /daily\s*login/i.test(x)) || null;
+    }
+
+    // El nombre del Daily Login tal como lo enseña Kolex: el título de la
+    // lectura más reciente, que llega en el idioma del sitio («Inicio de sesión
+    // diario» con «Español»). Así lo que cita el panel es lo que ves en
+    // Quests → Daily, sin una lista de traducciones que mantener. Antes de la
+    // primera lectura, el inglés.
+    function nombreLogin() {
+        const s = estado();
+        let at = -1;
+        let nombre = 'Daily Login';
+        Object.keys(s.misiones).forEach((id) => {
+            const m = s.misiones[id];
+            if (m && m.login && m.login.titulo && m.at > at) { at = m.at; nombre = m.login.titulo; }
+        });
+        return nombre;
     }
 
     function resumenRacha(q) {
@@ -347,7 +1124,6 @@
         if (!ids2.length) return false;
 
         const s = estado();
-        const finDia = Date.parse(d.dailyEndAt) || null;
         const finSemana = Date.parse(d.weeklyEndAt) || null;
         let cambio = false;
         ids2.forEach((id) => {
@@ -355,8 +1131,10 @@
             if (previo && previo.at > at) return;
             cambio = true;
             const lista = porCat[id];
-            if (!lista.length) { s.misiones[id] = { at, vacia: true, finDia, finSemana }; return; }
+            if (!lista.length) { s.misiones[id] = { at, vacia: true, finSemana }; return; }
             const de = (p) => lista.filter((x) => x.periodo === p).map((x) => x.q);
+            const titulo = tituloLogin(de);
+            const esLogin = (q) => !!titulo && esMisc(q) && String(q.title || '') === titulo;
             const login = de('daily').find(esLogin) || null;
             const semana = de('weekly').find(esLogin) || null;
             const mes = de('monthly').find(esLogin) || null;
@@ -366,10 +1144,10 @@
             s.misiones[id] = {
                 at,
                 vacia: false,
-                finDia,
                 finSemana,
                 login: login ? {
                     id: login.id,
+                    titulo: String(login.title || ''),
                     premio: premio(login.progress && login.progress.rewards),
                     hecho: Date.parse(login.completed) || null,
                     listo: !!(login.progress && login.progress.claimAvailable),
@@ -830,8 +1608,11 @@
         return r.v + (hechoHoy ? 0 : 1) + diasDespues >= r.de;
     }
 
-    function finDeMes(v) {
-        const d = new Date(v.inicio);
+    // El mes del que cuenta un cobro es el de su hora en UTC: con días que
+    // cortan a las 04:00 UTC, el que empieza el último día del mes acaba ya en
+    // el mes siguiente.
+    function finDeMes(ms) {
+        const d = new Date(ms);
         return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1) - 1;
     }
 
@@ -845,10 +1626,15 @@
         return n;
     }
 
-    // Que el traductor del navegador no reescriba el panel por su cuenta.
+    // Que el traductor del navegador no reescriba el panel por su cuenta. Va en
+    // las tres raíces —el panel, su ficha y el tooltip—, así que de paso les da
+    // la dirección del árabe: con `dir` el flex y el texto se ordenan solos, y
+    // la «›» de las filas se refleja sola, porque Unicode la marca como
+    // espejable.
     function noTraducir(node) {
         node.classList.add('notranslate');
         node.setAttribute('translate', 'no');
+        if (RTL) node.dir = 'rtl';
         return node;
     }
 
@@ -1065,19 +1851,83 @@
     // ------------------------------------------------------------------
     // Llevar no es cobrar. Se pulsa el propio botón de la categoría en la barra
     // lateral del sitio (su `aria-label` es el nombre), que es lo mismo que
-    // haría la persona; si no está, se navega a la colección por su slug. La
-    // ruleta, por su enlace del menú, que es navegación interna de la app.
+    // haría la persona; si no está, se navega a la colección por su slug.
+    // Si ya es la categoría activa, su botón no hace nada: Kolex no reacciona a
+    // la que ya está abierta, y en la ruleta o en el mercado te quedabas donde
+    // estabas (visto el 2026-12-17). Entonces se va a la portada, que es adonde
+    // Kolex lleva al cambiar de categoría desde la ruleta; en la portada o en
+    // Quests ya estás en ella y no se mueve. Sin la memoria de la app no se
+    // sabe cuál es la activa, y se pulsa el botón como siempre.
     function irACategoria(s, id) {
+        engancharApp();
+        const activa = _cliente ? _cliente.getQueryData(['activeCategory']) : undefined;
+        if (activa !== undefined && activa !== null && String(activa) === String(id)) {
+            if (!RUTAS_CICLO.test(location.pathname)) irAPortada();
+            return;
+        }
         const boton = botonCategoria(nombreDe(s, id));
         if (boton) { boton.click(); return; }
         const slug = slugDe(s, id);
         if (slug) location.assign('/collection/' + encodeURIComponent(slug) + '/home');
     }
 
-    function irARuleta() {
-        const a = document.querySelector('a[href="/wheel"]');
+    // Por el enlace del menú, que es navegación interna de la app.
+    function irAPortada() {
+        const a = document.querySelector('a[href="/"]');
+        if (a) a.click();
+        else location.assign('/');
+    }
+
+    // La ruleta es de Counter-Strike: el enlace del menú (`a[href="/wheel"]`)
+    // solo existe con esa categoría activa, y cargar /wheel con otra activa
+    // devuelve a la portada de esa otra. Visto el 2026-12-17 con Kings League
+    // activa desde /, /market, /quests, /packs y /leaderboard: pulsar
+    // Counter-Strike en la barra lateral no cambia de página, el enlace aparece
+    // en medio segundo y lleva a /wheel. Con la barra plegada el botón sigue
+    // ahí. Sin botón, se carga la colección de Counter-Strike, que la deja
+    // activa, con una marca en sessionStorage para seguir a la ruleta al
+    // cargar (`seguirARuleta`). Si tras pulsar el botón el enlace no aparece,
+    // queda cargar /wheel, como antes.
+    const CAT_RULETA = 1;
+    const RULETA_KEY = 'kolex-checklist-a-la-ruleta';   // sessionStorage: hora de la marca
+    const ESPERA_RULETA_MS = 5000;
+    const MARCA_RULETA_MS = 30000;
+
+    function enlaceRuleta() { return document.querySelector('a[href="/wheel"]'); }
+
+    async function irARuleta() {
+        if (!enlaceRuleta()) {
+            const s = estado();
+            const boton = botonCategoria(nombreDe(s, CAT_RULETA));
+            if (boton) {
+                boton.click();
+                await hastaQue(() => !!enlaceRuleta(), ESPERA_RULETA_MS);
+            } else {
+                const slug = slugDe(s, CAT_RULETA);
+                if (slug) {
+                    try { sessionStorage.setItem(RULETA_KEY, String(Date.now())); } catch (e) { /* sin marca */ }
+                    location.assign('/collection/' + encodeURIComponent(slug) + '/home');
+                    return;
+                }
+            }
+        }
+        const a = enlaceRuleta();
         if (a) a.click();
         else location.assign('/wheel');
+    }
+
+    // Al cargar la página: si se llegó aquí de camino a la ruleta, seguir. La
+    // marca se borra al leerla, así que solo sirve una vez, y caduca para que
+    // una pestaña restaurada horas después no salte a la ruleta sola.
+    async function seguirARuleta() {
+        let marca = null;
+        try {
+            marca = sessionStorage.getItem(RULETA_KEY);
+            sessionStorage.removeItem(RULETA_KEY);
+        } catch (e) { return; }
+        const t = Number(marca);
+        if (!marca || !(Date.now() - t >= 0 && Date.now() - t <= MARCA_RULETA_MS)) return;
+        if (await hastaQue(() => !!enlaceRuleta(), ESPERA_RULETA_MS * 3)) enlaceRuleta().click();
     }
 
     // ------------------------------------------------------------------
@@ -1159,9 +2009,15 @@
     // ------------------------------------------------------------------
     // El panel
     // ------------------------------------------------------------------
+    // Sin esquina guardada, abajo a la derecha. Arriba a la derecha tapaba en
+    // la ruleta el «Next free spin» y el principio de «Your spins» (visto el
+    // 2026-12-17 con la ventana a 1304×860); abajo solo cubre el final de esa
+    // lista. Quien ya eligió esquina con ⤡ la conserva.
+    const POS_INICIAL = 'br';
+
     function readPos() {
         const v = recall(POS_KEY);
-        return POSITIONS.indexOf(v) >= 0 ? v : 'tr';
+        return POSITIONS.indexOf(v) >= 0 ? v : POS_INICIAL;
     }
 
     function applyPos(box, pos) {
@@ -1254,7 +2110,7 @@
             store(SEEN_KEY, null);
             if (casilla.checked) {
                 const s = estado();
-                const v = ventana(Date.now(), s);
+                const v = ventana(Date.now());
                 if (pendientes(s, v).length) store(DAWN_KEY, sello(v.inicio));
             }
             if (alCambiarAlerta) alCambiarAlerta();
@@ -1315,7 +2171,7 @@
         return tip(row, tipText);
     }
 
-    function textoRachas(m, v, hechoHoy) {
+    function textoRachas(m, v, hechoHoy, now) {
         const partes = [];
         if (m.at < v.inicio) return '';
         if (m.semana && m.semana.de) {
@@ -1325,7 +2181,7 @@
                 : t('tipWeekLost', { v: m.semana.v, c: m.semana.de }));
         }
         if (m.mes && m.mes.de) {
-            const ok = rachaPosible(m.mes, finDeMes(v), v, hechoHoy);
+            const ok = rachaPosible(m.mes, finDeMes(now), v, hechoHoy);
             partes.push(ok
                 ? t('tipMonth', { v: m.mes.v, c: m.mes.de, p: textoPremio(m.mes.premio) })
                 : t('tipMonthLost', { v: m.mes.v, c: m.mes.de }));
@@ -1339,7 +2195,7 @@
         if (!_ui) return;
         const now = Date.now();
         const s = estado();
-        const v = ventana(now, s);
+        const v = ventana(now);
         const ids = categorias(s);
         const hechas = ids.filter((id) => estadoLogin(s.misiones[id], v) === 'hecho').length;
 
@@ -1369,7 +2225,7 @@
                 tono = 'todo';
                 texto = prem ? t('tipTodoPrize', { h: hora(v.inicio), p: prem }) : t('tipTodo', { h: hora(v.inicio) });
             }
-            const rachas = m ? textoRachas(m, v, est === 'hecho') : '';
+            const rachas = m ? textoRachas(m, v, est === 'hecho', now) : '';
             filas.push({ label: nombre, value: valor, tipText: rachas ? texto + ' ' + rachas : texto, tono, ir: () => irACategoria(s, id) });
         });
 
@@ -1440,13 +2296,22 @@
         const css = el('style');
         css.id = 'kolex-checklist-css';
         const W = '#' + WIDGET_ID;
+        // La capa del panel, por debajo de todo lo que Kolex abre encima de la
+        // página. Medido el 2026-12-17 en /wheel: el contenido va en la capa 0;
+        // la cabecera, en la 50, y dentro de ella sus menús (el de la cuenta, los
+        // de Collect, Packs…), así que por encima de la página no pasan de 50; la
+        // barra de categorías, 51 y 52; Settings, Alerts y Calendar
+        // (`fixed inset-0 z-[60]`, role=dialog), 60; el buscador, 130. Con 49
+        // queda bajo todos ellos y sobre la página. La ficha y el tooltip del
+        // panel siguen arriba del todo: se abren desde él.
+        const CAPA_PANEL = 49;
         css.textContent = [
-            W + '{position:fixed;z-index:99999;width:256px;',
+            W + '{position:fixed;z-index:' + CAPA_PANEL + ';width:256px;',
             'font:12px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e6e9ee;',
             'background:rgba(17,22,29,.96);border:1px solid #2b3644;border-radius:10px;',
-            'box-shadow:0 6px 20px rgba(0,0,0,.45);overflow:hidden;text-align:left;}',
-            // Arriba a la derecha, bajo la cabecera del sitio. Por la izquierda se
-            // deja libre la barra de categorías.
+            'box-shadow:0 6px 20px rgba(0,0,0,.45);overflow:hidden;text-align:start;}',
+            // Las de arriba, bajo la cabecera del sitio. Por la izquierda se deja
+            // libre la barra de categorías.
             W + '.kx-w--tr{top:84px;right:14px;}',
             W + '.kx-w--br{bottom:24px;right:14px;}',
             W + '.kx-w--bl{bottom:24px;left:84px;}',
@@ -1496,7 +2361,7 @@
             'user-select:none;line-height:1.25;}',
             W + ' .kx-w__check input{flex:0 0 auto;width:13px;height:13px;margin:0;cursor:pointer;accent-color:#21d07a;}',
             '#' + TIP_ID + '{position:fixed;left:0;top:0;z-index:999999;max-width:300px;',
-            'padding:8px 10px;border-radius:6px;white-space:normal;text-align:left;',
+            'padding:8px 10px;border-radius:6px;white-space:normal;text-align:start;',
             'font:12px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e6e9ee;',
             'background:#141a22;border:1px solid #21d07a;box-shadow:0 4px 16px rgba(0,0,0,.55);',
             'opacity:0;pointer-events:none;transition:opacity 120ms ease;}',
@@ -1509,7 +2374,7 @@
             'opacity:0;transition:opacity 180ms ease;}',
             '.kx-modal.kx-modal--on{opacity:1;}',
             '.kx-modal__box{display:flex;flex-direction:column;min-width:min(340px,100%);',
-            'max-width:560px;max-height:100%;overflow:hidden;box-sizing:border-box;text-align:left;',
+            'max-width:560px;max-height:100%;overflow:hidden;box-sizing:border-box;text-align:start;',
             'padding:26px 30px;border-radius:14px;background:#141a22;color:#e6e9ee;',
             'border:1px solid #21d07a;box-shadow:0 8px 32px rgba(0,0,0,.5);',
             'font:13px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;',
@@ -1524,7 +2389,7 @@
             '.kx-modal__v{min-width:0;overflow-wrap:anywhere;}',
             '.kx-modal__v a{color:#21d07a;text-decoration:underline;}',
             '.kx-modal__hr{flex-shrink:0;height:1px;margin:14px 0;background:#2b3644;}',
-            '.kx-modal__body{overflow-y:auto;min-height:0;padding-right:4px;}',
+            '.kx-modal__body{overflow-y:auto;min-height:0;padding-inline-end:4px;}',
             '.kx-modal__h{font-weight:700;color:#21d07a;margin-bottom:6px;}',
             '.kx-modal__h--sep{margin-top:16px;}',
             '.kx-modal__body p{margin:0 0 8px;}',
@@ -1545,7 +2410,7 @@
     function tic() {
         const now = Date.now();
         const s = estado();
-        const v = ventana(now, s);
+        const v = ventana(now);
         if (_inicioTic !== null && v.inicio > _inicioTic) alAmanecer(s, v);
         _inicioTic = v.inicio;
         programarReinicio(v);
@@ -1597,6 +2462,7 @@
         bindTips();
         tic();
         setInterval(tic, 30000);
+        seguirARuleta();
         // React monta la app después de DOMContentLoaded: se busca su memoria
         // cada segundo durante el primer minuto, y después en cada tic.
         let intentos = 0;
