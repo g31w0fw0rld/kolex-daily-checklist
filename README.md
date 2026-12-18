@@ -2,7 +2,7 @@
 
 Userscript that tells you, on any Kolex page, which Daily Logins you still owe today and warns you when the new day starts. / Userscript que te dice, en cualquier página de Kolex, qué Daily Login te faltan hoy y te avisa cuando empieza el día nuevo.
 
-**⚡ Quick install / Instalación rápida:** **[Install / Instalar](https://github.com/g31w0fw0rld/kolex-daily-checklist/raw/main/kolex-daily-checklist.user.js)**
+**⚡ Quick install / Instalación rápida:** **[Install / Instalar](https://github.com/g31w0fw0rld/kolex-daily-checklist/raw/main/kolex-daily-checklist.user.js)** — also on / también en [GreasyFork](https://greasyfork.org/scripts/611504) · [OpenUserJS](https://openuserjs.org/scripts/g31w0fw0rldgmail.com/Kolex_Daily_Checklist).
 
 > You need a userscript manager first: [Violentmonkey](https://violentmonkey.github.io/) (open source) or [Tampermonkey](https://www.tampermonkey.net/). On Chrome and Edge, also turn on **Allow user scripts** on the extension's own page in `chrome://extensions` — without it nothing runs. Step-by-step under [English](#english).
 >
@@ -35,7 +35,7 @@ Details worth knowing:
 
 **Install:**
 1. Install a userscript manager: [Violentmonkey](https://violentmonkey.github.io/) (open source, Chrome/Edge/Firefox) or [Tampermonkey](https://www.tampermonkey.net/). On Chrome and Edge, also turn on **Allow user scripts** on the extension's own page in `chrome://extensions` — without it nothing runs.
-2. Open the installer: [kolex-daily-checklist.user.js](https://github.com/g31w0fw0rld/kolex-daily-checklist/raw/main/kolex-daily-checklist.user.js).
+2. Open the installer: [kolex-daily-checklist.user.js](https://github.com/g31w0fw0rld/kolex-daily-checklist/raw/main/kolex-daily-checklist.user.js) (also on [GreasyFork](https://greasyfork.org/scripts/611504) and [OpenUserJS](https://openuserjs.org/scripts/g31w0fw0rldgmail.com/Kolex_Daily_Checklist)).
 
 **Sites:** `kolex.gg/*`
 
@@ -66,7 +66,7 @@ Detalles que conviene saber:
 
 **Instalación:**
 1. Instala un gestor de userscripts: [Violentmonkey](https://violentmonkey.github.io/) (código abierto, Chrome/Edge/Firefox) o [Tampermonkey](https://www.tampermonkey.net/). En Chrome y Edge, activa además **Allow user scripts** en la página de la propia extensión en `chrome://extensions`; sin eso no se ejecuta nada.
-2. Abre el instalador: [kolex-daily-checklist.user.js](https://github.com/g31w0fw0rld/kolex-daily-checklist/raw/main/kolex-daily-checklist.user.js).
+2. Abre el instalador: [kolex-daily-checklist.user.js](https://github.com/g31w0fw0rld/kolex-daily-checklist/raw/main/kolex-daily-checklist.user.js) (también en [GreasyFork](https://greasyfork.org/scripts/611504) y [OpenUserJS](https://openuserjs.org/scripts/g31w0fw0rldgmail.com/Kolex_Daily_Checklist)).
 
 **Sitios:** `kolex.gg/*`
 
