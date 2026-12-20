@@ -8,6 +8,10 @@ Userscript that tells you, on any Kolex page, which Daily Logins you still owe t
 >
 > Necesitas antes un gestor de userscripts: [Violentmonkey](https://violentmonkey.github.io/) (código abierto) o [Tampermonkey](https://www.tampermonkey.net/). En Chrome y Edge, activa además **Allow user scripts** en la página de la propia extensión en `chrome://extensions`; sin eso no se ejecuta nada. Pasos detallados en [Español](#español).
 
+![The Kolex · Today panel reading Daily Login 3/3 with a check: Counter-Strike 2,000 Silver, Kings League 500 Coronas and Esports World Cup 2,000 Silver, each with a check; Reset at 10:00 PM, in 20 h 30 min; Free spin in 19 min; and the Warn me at the reset checkbox ticked](docs/screenshot-panel.png)
+
+*The panel on a day already done: the three Daily Logins claimed, each with its prize in its own currency, under the summary with its own ✅; the next reset in your own time and how long until it; the free spin counting down; and, at the bottom, the checkbox for the warning at the reset. Hover a category for its streaks, click it to go there. / El panel en un día ya cumplido: los tres Daily Login cobrados, cada uno con su premio en su moneda, bajo el resumen con su propio ✅; el siguiente reinicio en tu hora y cuánto falta; la cuenta atrás de la tirada gratis; y, abajo, la casilla del aviso al reinicio. Pasa el ratón por una categoría para ver sus rachas y púlsala para ir a ella.*
+
 ## English
 
 ### What it does
