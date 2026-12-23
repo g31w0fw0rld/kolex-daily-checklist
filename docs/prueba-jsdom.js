@@ -237,6 +237,34 @@ function mount(opts) {
   return { dom, win, reloj, estado, sitio, tic, $, filas, fila, cli };
 }
 
+// La recarga del reinicio. jsdom no navega: location.reload() solo deja un
+// aviso «not implemented», que mount() cuenta en `navegaciones`. La página
+// nueva es otro montaje a la misma hora, con lo que la vieja dejó en
+// localStorage y en sessionStorage (en jsdom cada ventana tiene los suyos), y
+// oculta si la vieja lo estaba.
+async function recargada(m, opts) {
+  const copia = (st) => { const o = {}; for (let i = 0; i < st.length; i++) o[st.key(i)] = st.getItem(st.key(i)); return o; };
+  const local = copia(m.win.localStorage);
+  const sesion = copia(m.win.sessionStorage);
+  const t = m.reloj.t;
+  const oculto = m.estado.oculto;
+  m.win.close();
+  const o = opts || {};
+  const m2 = mount(Object.assign({}, o, { t, antes: (win, e) => {
+    Object.keys(local).forEach((k) => win.localStorage.setItem(k, local[k]));
+    Object.keys(sesion).forEach((k) => win.sessionStorage.setItem(k, sesion[k]));
+    e.oculto = oculto;
+    if (o.antes) o.antes(win, e);
+  } }));
+  await tick();
+  return m2;
+}
+const MARCA = 'kolex-checklist-recarga';
+const marcaDe = (m) => JSON.parse(m.win.sessionStorage.getItem(MARCA) || 'null');
+const utc17 = (h, mi, s) => Date.UTC(2026, 11, 17, h, mi, s || 0);
+// El día nuevo de Kings League: su Daily Login con id nuevo, por cobrar.
+const klNuevo = () => { const d = JSON.parse(JSON.stringify(KL)); d.data.daily[1] = q(48561, 73, 'Daily Login', 'misc', 1, 1, true, null, rw('coronas', 500)); return d; };
+
 // ---------------------------------------------------------------------------
 // Pruebas
 // ---------------------------------------------------------------------------
@@ -335,29 +363,52 @@ async function main() {
     // corte es a las 04:00 UTC (10 p.m.).
     m.reloj.t = Date.UTC(2026, 11, 17, 0, 0, 1); m.tic(); await tick();
     check('a las 00:00 UTC (6 p.m.) ya no avisa', m.estado.alerts.length === 0 && m.$('.kx-w__alert').hidden, m.estado.alerts.length);
+    check('ni recarga', m.estado.navegaciones.length === 0, m.estado.navegaciones.length);
     check('y lo cobrado sigue cobrado', m.fila('Kings League').v === '500 Coronas ✅', m.fila('Kings League').v);
-    m.reloj.t = Date.UTC(2026, 11, 17, 4, 0, 1); m.tic(); await tick();
-    check('al cruzar las 04:00 UTC (10 p.m.) salta el diálogo, una vez', m.estado.alerts.length === 1, m.estado.alerts.length);
-    check('el diálogo nombra las categorías', /\(10:00 p\.m\.\)/.test(n(m.estado.alerts[0])) && /Counter-Strike/.test(m.estado.alerts[0] || '') && /Kings League/.test(m.estado.alerts[0] || ''), m.estado.alerts[0]);
-    check('el título lleva la marca', m.win.document.title.indexOf('🎁 ') === 0, m.win.document.title);
+    m.reloj.t = utc17(4, 0, 1); m.tic(); await tick();
+    check('al cruzar las 04:00 UTC (10 p.m.), el título lleva la marca', m.win.document.title.indexOf('🎁 ') === 0, m.win.document.title);
     check('la banda cuenta las tres', !m.$('.kx-w__alert').hidden && /en 3 categorías/.test(m.$('.kx-w__alert').textContent), m.$('.kx-w__alert').textContent);
     check('Kings League vuelve a pendiente', m.fila('Kings League').v === 'Pendiente');
-    m.tic(); await tick();
-    check('un segundo tic no repite el diálogo', m.estado.alerts.length === 1);
-    m.win.document.title = 'Kolex - Spinner'; m.tic();
-    check('si el sitio cambia el título, la marca vuelve', m.win.document.title === '🎁 Kolex - Spinner', m.win.document.title);
-    m.$('.kx-w__alert').click();
-    check('pulsar la banda la quita', m.$('.kx-w__alert').hidden);
-    check('y quita la marca del título', m.win.document.title === 'Kolex - Spinner', m.win.document.title);
-    m.win.close();
+    check('y en ese mismo segundo recarga la página', m.estado.navegaciones.length === 1, m.estado.navegaciones);
+    check('el diálogo, todavía no: sale después de recargar', m.estado.alerts.length === 0, m.estado.alerts.length);
+    const marca = marcaDe(m);
+    check('la marca: el día, la primera, el diálogo debido y los Daily Login de antes del corte',
+      marca && marca.dia === '2026-12-17T04' && marca.n === 1 && marca.debeDialogo === true && marca.at === utc17(4, 0, 1)
+      && marca.ids[73] === 48543 && marca.ids[1] === 40001 && !(205 in marca.ids), JSON.stringify(marca));
+    m.reloj.t = utc17(4, 0, 5); m.tic(); await tick(100);
+    check('una sola recarga, aunque la página siga ahí', m.estado.navegaciones.length === 1, m.estado.navegaciones.length);
+
+    const m2 = await recargada(m);
+    check('la página nueva borra la marca', m2.win.sessionStorage.getItem(MARCA) === null);
+    check('enseña la banda y la marca del título', !m2.$('.kx-w__alert').hidden && m2.win.document.title.indexOf('🎁 ') === 0, m2.win.document.title);
+    check('pero no avisa hasta leer lo que trae Kolex', m2.estado.alerts.length === 0);
+    m2.sitio(urlMis(73), klNuevo()); await tick();
+    check('con el día nuevo leído, salta el diálogo, una vez', m2.estado.alerts.length === 1, m2.estado.alerts.length);
+    check('el diálogo nombra las categorías', /\(10:00 p\.m\.\)/.test(n(m2.estado.alerts[0])) && /Counter-Strike/.test(m2.estado.alerts[0] || '') && /Kings League/.test(m2.estado.alerts[0] || ''), m2.estado.alerts[0]);
+    check('Kings League, por cobrar', m2.fila('Kings League').v === 'Reclámalo', m2.fila('Kings League').v);
+    m2.reloj.t = utc17(4, 3); m2.tic(); await tick(100);
+    check('un tic después no repite el diálogo', m2.estado.alerts.length === 1);
+    check('ni vuelve a recargar: esta página ya es de después del corte', m2.estado.navegaciones.length === 0, m2.estado.navegaciones.length);
+    m2.win.document.title = 'Kolex - Spinner'; m2.tic();
+    check('si el sitio cambia el título, la marca vuelve', m2.win.document.title === '🎁 Kolex - Spinner', m2.win.document.title);
+    m2.$('.kx-w__alert').click();
+    check('pulsar la banda la quita', m2.$('.kx-w__alert').hidden);
+    check('y quita la marca del título', m2.win.document.title === 'Kolex - Spinner', m2.win.document.title);
+    m2.win.close();
   }
   {
-    // Otra pestaña ya avisó del día: aquí, banda y título, sin diálogo.
+    // Otra pestaña ya avisó del día: aquí, banda y título, y la recarga, que
+    // cada pestaña necesita la suya; el diálogo, no.
     const m = mount({ antes: (win) => win.localStorage.setItem('kolex-checklist-amanecer', '2026-12-17T04') }); await tick();
-    m.reloj.t = Date.UTC(2026, 11, 17, 4, 0, 1); m.tic(); await tick();
+    m.sitio(urlMis(73), KL);
+    m.reloj.t = utc17(4, 0, 1); m.tic(); await tick();
     check('con el día ya avisado en otra pestaña, sin diálogo', m.estado.alerts.length === 0);
     check('pero con banda', !m.$('.kx-w__alert').hidden);
-    m.win.close();
+    check('esta pestaña también recarga', m.estado.navegaciones.length === 1 && marcaDe(m) && marcaDe(m).debeDialogo === false, JSON.stringify(marcaDe(m)));
+    const m2 = await recargada(m);
+    m2.sitio(urlMis(73), klNuevo()); await tick();
+    check('y tras recargar sigue sin diálogo', m2.estado.alerts.length === 0, m2.estado.alerts.length);
+    m2.win.close();
   }
   {
     // Lo que dejó 1.0.0 al avisar y darlo por visto a las 6 p.m.: el sello era
@@ -367,24 +418,49 @@ async function main() {
       win.localStorage.setItem('kolex-checklist-amanecer', '2026-12-17');
       win.localStorage.setItem('kolex-checklist-visto', '2026-12-17');
     } }); await tick();
-    m.reloj.t = Date.UTC(2026, 11, 17, 4, 0, 1); m.tic(); await tick();
-    check('el sello viejo, solo con la fecha, no tapa el aviso de las 10 p.m.', m.estado.alerts.length === 1 && !m.$('.kx-w__alert').hidden, m.estado.alerts.length);
-    m.win.close();
+    m.reloj.t = utc17(4, 0, 1); m.tic(); await tick();
+    check('el sello viejo, solo con la fecha, no tapa el aviso de las 10 p.m.: banda', !m.$('.kx-w__alert').hidden);
+    check('y la recarga lleva el diálogo debido', marcaDe(m) && marcaDe(m).debeDialogo === true, JSON.stringify(marcaDe(m)));
+    const m2 = await recargada(m);
+    m2.sitio(urlMis(73), klNuevo()); await tick();
+    check('que sale tras recargar', m2.estado.alerts.length === 1, m2.estado.alerts.length);
+    m2.win.close();
   }
   {
-    // Pestaña de fondo: el diálogo espera a que vuelvas.
+    // Pestaña de fondo: recarga aunque acabes de usarla (no la estás
+    // mirando), y el diálogo de la página nueva espera a que vuelvas.
     const m = mount(); await tick();
+    m.sitio(urlMis(73), KL);
     m.estado.oculto = true;
-    m.reloj.t = Date.UTC(2026, 11, 17, 4, 0, 1); m.tic(); await tick();
-    check('con la pestaña oculta el diálogo no sale', m.estado.alerts.length === 0);
-    check('pero el título ya lleva la marca', m.win.document.title.indexOf('🎁') === 0);
-    m.estado.oculto = false;
+    m.reloj.t = utc17(3, 59, 58);
+    m.win.dispatchEvent(new m.win.Event('keydown'));
+    m.reloj.t = utc17(4, 0, 1); m.tic(); await tick();
+    check('con la pestaña oculta el título lleva la marca', m.win.document.title.indexOf('🎁') === 0);
+    check('y recarga en el corte aunque se usara hace 3 s', m.estado.navegaciones.length === 1, m.estado.navegaciones.length);
+    const m2 = await recargada(m);
+    m2.sitio(urlMis(73), klNuevo()); await tick();
+    check('la página nueva, oculta, no saca el diálogo', m2.estado.alerts.length === 0, m2.estado.alerts.length);
+    m2.estado.oculto = false;
+    m2.win.document.dispatchEvent(new m2.win.Event('visibilitychange')); await tick();
+    check('al volver a la pestaña, sale', m2.estado.alerts.length === 1, m2.estado.alerts.length);
+    m2.win.close();
+  }
+  {
+    // Si dejas la pestaña mientras la recarga espera, recarga en ese momento,
+    // sin esperar al tic.
+    const m = mount(); await tick();
+    m.reloj.t = utc17(3, 59, 55);
+    m.win.dispatchEvent(new m.win.Event('pointerdown'));
+    m.reloj.t = utc17(4, 0, 1); m.tic(); await tick();
+    check('a la vista y en uso, no recarga', m.estado.navegaciones.length === 0, m.estado.navegaciones.length);
+    m.estado.oculto = true;
     m.win.document.dispatchEvent(new m.win.Event('visibilitychange')); await tick();
-    check('al volver a la pestaña, sale', m.estado.alerts.length === 1, m.estado.alerts.length);
+    check('al irte de la pestaña, recarga', m.estado.navegaciones.length === 1, m.estado.navegaciones.length);
     m.win.close();
   }
   {
-    // Aviso apagado.
+    // Aviso apagado: ni aviso ni recarga. Encenderlo después, con la página
+    // aún de antes del corte, la recarga (ya sin diálogo: no lo pidió nadie).
     const m = mount(); await tick();
     const casilla = m.$('.kx-w__check input');
     casilla.checked = false; casilla.dispatchEvent(new m.win.Event('change'));
@@ -392,9 +468,14 @@ async function main() {
     check('con el aviso apagado no hay diálogo', m.estado.alerts.length === 0);
     check('ni marca en el título', m.win.document.title === 'Kolex - Quests', m.win.document.title);
     check('ni banda', m.$('.kx-w__alert').hidden);
+    m.reloj.t = utc17(4, 2); m.tic(); await tick();
+    check('ni recarga', m.estado.navegaciones.length === 0 && marcaDe(m) === null, m.estado.navegaciones.length);
+    m.reloj.t = utc17(5, 0);
     casilla.checked = true; casilla.dispatchEvent(new m.win.Event('change')); await tick();
     check('al encenderlo con algo pendiente, banda en el acto', !m.$('.kx-w__alert').hidden);
     check('sin diálogo', m.estado.alerts.length === 0);
+    m.tic(); await tick();
+    check('y en el siguiente tic recarga la página de antes del corte, sin diálogo debido', m.estado.navegaciones.length === 1 && marcaDe(m) && marcaDe(m).debeDialogo === false, JSON.stringify(marcaDe(m)));
     m.win.close();
   }
   {
@@ -409,6 +490,200 @@ async function main() {
     casilla.checked = false; casilla.dispatchEvent(new m.win.Event('change'));
     casilla.checked = true; casilla.dispatchEvent(new m.win.Event('change'));
     check('y encender el aviso no saca banda', m.$('.kx-w__alert').hidden);
+    m.win.close();
+  }
+
+  console.log('La recarga del reinicio');
+  // Una pestaña con Kings League leída por la tarde, todavía antes del corte.
+  const antesDelCorte = async (opts) => {
+    const m = mount(opts); await tick();
+    m.sitio(urlMis(73), KL);
+    return m;
+  };
+  const cruzar = async (m) => { m.reloj.t = utc17(4, 0, 1); m.tic(); await tick(); };
+  const usar = (m, t) => { m.reloj.t = t; m.win.dispatchEvent(new m.win.Event('pointerdown')); };
+  {
+    // El servidor aún no cambió de día: la página nueva trae el mismo Daily
+    // Login de ayer (mismo id, cobrado ayer). Recarga otra vez al minuto.
+    const m = await antesDelCorte();
+    await cruzar(m);
+    const m2 = await recargada(m);
+    m2.sitio(urlMis(73), KL); await tick();
+    check('si Kolex trae aún el día anterior, sin diálogo', m2.estado.alerts.length === 0, m2.estado.alerts.length);
+    m2.reloj.t += 59000; m2.tic(); await tick();
+    check('ni recarga antes del minuto', m2.estado.navegaciones.length === 0, m2.estado.navegaciones.length);
+    m2.reloj.t += 1000; m2.tic(); await tick();
+    check('al minuto, la segunda recarga', m2.estado.navegaciones.length === 1 && marcaDe(m2) && marcaDe(m2).n === 2 && marcaDe(m2).debeDialogo === true, JSON.stringify(marcaDe(m2)));
+    check('que sigue recordando el Daily Login de antes del corte', marcaDe(m2) && marcaDe(m2).ids[73] === 48543, JSON.stringify(marcaDe(m2)));
+    const m3 = await recargada(m2);
+    m3.sitio(urlMis(73), klNuevo()); await tick();
+    check('con el día nuevo, el diálogo', m3.estado.alerts.length === 1, m3.estado.alerts.length);
+    m3.win.close();
+  }
+  {
+    // Lo mismo, reconocido por el id: el Daily Login de ayer sin cobrar
+    // (por cobrar, sin `completed`) solo se distingue del de hoy por el id.
+    const m = mount(); await tick();
+    const sinCobrar = () => { const d = JSON.parse(JSON.stringify(KL)); d.data.daily[1] = q(48543, 73, 'Daily Login', 'misc', 1, 1, true, null, rw('coronas', 500)); return d; };
+    m.sitio(urlMis(73), sinCobrar());
+    await cruzar(m);
+    const m2 = await recargada(m);
+    m2.sitio(urlMis(73), sinCobrar()); await tick();
+    m2.reloj.t += 60000; m2.tic(); await tick();
+    check('el mismo id que antes del corte, aun por cobrar, es el día anterior', m2.estado.navegaciones.length === 1 && m2.estado.alerts.length === 0, m2.estado.navegaciones.length + '/' + m2.estado.alerts.length);
+    m2.win.close();
+  }
+  {
+    // Lo leído DESPUÉS del corte no se apunta como «de antes»: puede ser ya
+    // el de hoy, y recargar no lo cambiaría. Para leer algo entre el corte y
+    // la recarga, la recarga tiene que esperar: estás usando la página.
+    const m = await antesDelCorte();
+    usar(m, utc17(3, 59, 55));
+    await cruzar(m);
+    check('en uso, la recarga espera', m.estado.navegaciones.length === 0, m.estado.navegaciones.length);
+    m.reloj.t = utc17(4, 0, 10);
+    m.sitio(urlMis(73), klNuevo());
+    m.reloj.t = utc17(4, 0, 30); m.tic(); await tick();
+    check('el Daily Login leído tras el corte no va en la marca', m.estado.navegaciones.length === 1 && marcaDe(m) && !(73 in marcaDe(m).ids), JSON.stringify(marcaDe(m)));
+    const m2 = await recargada(m);
+    m2.sitio(urlMis(73), klNuevo()); await tick();
+    check('y traerlo otra vez no es «el día anterior»: diálogo', m2.estado.alerts.length === 1 && m2.estado.navegaciones.length === 0, m2.estado.alerts.length);
+    m2.win.close();
+  }
+  {
+    // Tope: tres recargas. Si la tercera también trae el día anterior, avisa
+    // con lo que hay y no recarga más.
+    const m = await antesDelCorte();
+    await cruzar(m);
+    let p = m;
+    for (let i = 2; i <= 3; i++) {
+      p = await recargada(p);
+      p.sitio(urlMis(73), KL); await tick();
+      p.reloj.t += 60000; p.tic(); await tick();
+    }
+    check('la tercera recarga va marcada como tal', marcaDe(p) && marcaDe(p).n === 3, JSON.stringify(marcaDe(p)));
+    const ult = await recargada(p);
+    ult.sitio(urlMis(73), KL); await tick();
+    ult.reloj.t += 5 * 60000; ult.tic(); await tick();
+    check('tras la tercera, sin más recargas', ult.estado.navegaciones.length === 0, ult.estado.navegaciones.length);
+    check('y con el diálogo', ult.estado.alerts.length === 1, ult.estado.alerts.length);
+    ult.win.close();
+  }
+  {
+    // A la vista y en uso: espera 20 s desde lo último que pulsaste o tecleaste.
+    const m = await antesDelCorte();
+    usar(m, utc17(3, 59, 50));
+    await cruzar(m);
+    check('con un clic hace 11 s, no recarga', m.estado.navegaciones.length === 0, m.estado.navegaciones.length);
+    m.reloj.t = utc17(4, 0, 9); m.tic(); await tick();
+    check('a los 19 s, tampoco', m.estado.navegaciones.length === 0, m.estado.navegaciones.length);
+    m.reloj.t = utc17(4, 0, 11); m.tic(); await tick();
+    check('a los 21 s, sí', m.estado.navegaciones.length === 1, m.estado.navegaciones.length);
+    m.win.close();
+  }
+  {
+    // Con un diálogo abierto, no; y sin plazo: espera lo que haga falta, sin
+    // diálogo propio mientras (la banda y el título ya avisan). jsdom no tiene
+    // layout: el diálogo «a la vista» se finge con su getClientRects.
+    const m = await antesDelCorte();
+    const oculto = m.win.document.createElement('div');
+    oculto.setAttribute('role', 'dialog');
+    m.win.document.body.appendChild(oculto);
+    const abierto = m.win.document.createElement('div');
+    abierto.setAttribute('aria-modal', 'true');
+    abierto.getClientRects = () => [{ width: 300, height: 200 }];
+    m.win.document.body.appendChild(abierto);
+    await cruzar(m);
+    check('con un diálogo abierto, no recarga', m.estado.navegaciones.length === 0, m.estado.navegaciones.length);
+    m.reloj.t = utc17(4, 45); m.tic(); await tick();
+    check('tres cuartos de hora después sigue esperando, sin diálogo', m.estado.navegaciones.length === 0 && m.estado.alerts.length === 0, m.estado.navegaciones.length + '/' + m.estado.alerts.length);
+    abierto.remove();
+    m.reloj.t = utc17(4, 45, 30); m.tic(); await tick();
+    check('al cerrarlo, recarga (uno montado pero sin pintar no cuenta)', m.estado.navegaciones.length === 1 && marcaDe(m) && marcaDe(m).debeDialogo === true, m.estado.navegaciones.length);
+    m.win.close();
+  }
+  {
+    // Con texto escrito en un campo, no; un campo vacío, sí.
+    const m = await antesDelCorte();
+    const campo = m.win.document.createElement('input');
+    campo.type = 'search';
+    m.win.document.body.appendChild(campo);
+    campo.value = 'AWP Dragon';
+    campo.focus();
+    await cruzar(m);
+    check('con texto en el campo enfocado, no recarga', m.estado.navegaciones.length === 0, m.estado.navegaciones.length);
+    campo.value = '';
+    m.reloj.t = utc17(4, 0, 31); m.tic(); await tick();
+    check('con el campo vacío, sí', m.estado.navegaciones.length === 1, m.estado.navegaciones.length);
+    m.win.close();
+  }
+  {
+    // El equipo dormía a las 10 p.m.: la pestaña, cargada a las 9 p.m., no
+    // vuelve a correr hasta que despierta a las 3 a.m. Recarga entonces.
+    const m = await antesDelCorte({ t: utc17(3, 0) });
+    m.reloj.t = utc17(9, 0); m.tic(); await tick();
+    check('al despertar, recarga la página de antes del corte', m.estado.navegaciones.length === 1, m.estado.navegaciones.length);
+    check('con el diálogo debido', marcaDe(m) && marcaDe(m).debeDialogo === true, JSON.stringify(marcaDe(m)));
+    m.win.close();
+  }
+  {
+    // Una página cargada después del corte, con lo guardado de ayer en el
+    // panel, no recarga: lo que trae la app ya es de después del corte.
+    const m = await antesDelCorte();
+    const local = {};
+    for (let i = 0; i < m.win.localStorage.length; i++) local[m.win.localStorage.key(i)] = m.win.localStorage.getItem(m.win.localStorage.key(i));
+    m.win.close();
+    const m2 = mount({ t: utc17(4, 5), antes: (win) => Object.keys(local).forEach((k) => win.localStorage.setItem(k, local[k])) });
+    await tick();
+    check('el panel la da por pendiente', m2.fila('Kings League') && m2.fila('Kings League').v === 'Pendiente', m2.fila('Kings League') && m2.fila('Kings League').v);
+    m2.reloj.t = utc17(4, 6); m2.tic(); await tick();
+    check('pero la página, abierta después del corte, no recarga', m2.estado.navegaciones.length === 0, m2.estado.navegaciones.length);
+    m2.win.close();
+  }
+  {
+    // Sin sessionStorage la página nueva no sabría que debe el diálogo: no se
+    // recarga, se avisa en el acto y no se vuelve a intentar.
+    const m = await antesDelCorte({ antes: (win) => {
+      Object.defineProperty(win, 'sessionStorage', { get: () => { throw new Error('sin sessionStorage'); }, configurable: true });
+    } });
+    await cruzar(m);
+    check('sin sessionStorage, no recarga', m.estado.navegaciones.length === 0, m.estado.navegaciones.length);
+    check('y avisa sin recargar', m.estado.alerts.length === 1, m.estado.alerts.length);
+    m.reloj.t = utc17(4, 5); m.tic(); await tick();
+    check('una sola vez', m.estado.alerts.length === 1 && m.estado.navegaciones.length === 0, m.estado.alerts.length);
+    m.win.close();
+  }
+  {
+    // La marca de otro día no vale: la deja una pestaña que recargó ayer.
+    const m = mount({ t: utc17(4, 5), antes: (win) => win.sessionStorage.setItem(MARCA, JSON.stringify({ dia: '2026-12-16T04', n: 1, at: Date.UTC(2026, 11, 16, 4, 1), ids: {}, debeDialogo: true })) });
+    await tick();
+    check('la marca de otro día se borra', m.win.sessionStorage.getItem(MARCA) === null);
+    m.sitio(urlMis(73), klNuevo());
+    m.reloj.t = utc17(4, 6); m.tic(); await tick();
+    check('y no saca diálogo', m.estado.alerts.length === 0, m.estado.alerts.length);
+    m.win.close();
+  }
+  {
+    // Recargó en una categoría sin misiones (o la app no trajo nada): a los
+    // 20 s avisa con lo que hay.
+    const m = await antesDelCorte();
+    await cruzar(m);
+    const m2 = await recargada(m);
+    m2.reloj.t += 19000; m2.tic(); await tick();
+    check('sin lectura, a los 19 s aún espera', m2.estado.alerts.length === 0, m2.estado.alerts.length);
+    m2.reloj.t += 2000; m2.tic(); await tick();
+    check('a los 21 s, el diálogo', m2.estado.alerts.length === 1 && m2.estado.navegaciones.length === 0, m2.estado.alerts.length);
+    m2.win.close();
+  }
+  {
+    // Apagar el aviso mientras la recarga espera la cancela.
+    const m = await antesDelCorte();
+    usar(m, utc17(3, 59, 55));
+    await cruzar(m);
+    const casilla = m.$('.kx-w__check input');
+    casilla.checked = false; casilla.dispatchEvent(new m.win.Event('change'));
+    m.reloj.t = utc17(4, 2); m.tic(); await tick();
+    check('con el aviso apagado a tiempo, no recarga', m.estado.navegaciones.length === 0, m.estado.navegaciones.length);
     m.win.close();
   }
 
@@ -522,6 +797,21 @@ async function main() {
         Q(51309, 'Abre 100 packs', 'pack', 0, 100, null, 'silvercoins', 50000)],
     }) };
   };
+  // Lo que trajo Kolex a las 04:04–04:06 UTC del 17: el login nuevo de cada
+  // categoría (48559, 48561 y 48560), por cobrar y sin `completed`, y en
+  // Counter-Strike «Girar 10 veces» y «Girar 1 vez» a cero. Los ids de esas dos
+  // no se anotaron (aquí 90001 y 90002), el resto de las diarias tampoco y se
+  // dejan fuera, y las rachas se copian de las 03:29.
+  const diaNuevoEs = (cat) => {
+    const L = 'Inicio de sesión diario';
+    const d = lecturaEs(cat);
+    d.data.daily = cat === 1 ? [q(48559, 1, L, 'misc', 1, 1, true, null, rw('silvercoins', 2000)),
+      q(90001, 1, 'Girar 10 veces', 'misc', 0, 10, false, null, rw('silvercoins', 5000)),
+      q(90002, 1, 'Girar 1 vez', 'misc', 0, 1, false, null, rw('silvercoins', 1000))]
+      : cat === 73 ? [q(48561, 73, L, 'misc', 1, 1, true, null, rw('coronas', 500))]
+        : [q(48560, 205, L, 'misc', 1, 1, true, null, rw('silvercoins', 2000))];
+    return d;
+  };
   const montarEs = async (fuente) => {
     const m = mount({ t: Date.UTC(2026, 11, 17, 3, 29), fuente }); await tick();
     m.sitio(API + 'categories/extended', CATEGORIAS);
@@ -548,25 +838,21 @@ async function main() {
   {
     // A las 03:29:50 UTC del 17 las tres seguían cobradas (la lectura de
     // arriba). A las 04:04:23 Counter-Strike ya traía diarias nuevas, con ids
-    // nuevos, y a las 04:06 las tres. Lo que se anotó de esa lectura: el login
-    // nuevo de cada categoría (48559, 48561 y 48560), por cobrar y sin
-    // `completed`, y en Counter-Strike «Girar 10 veces» y «Girar 1 vez» a cero.
-    // Los ids de esas dos no se anotaron (aquí 90001 y 90002), el resto de las
-    // diarias tampoco y se dejan fuera, y las rachas se copian de las 03:29.
-    const m = await montarEs();
-    check('a las 03:29 UTC, las tres cobradas', m.$('.kx-w__big').textContent === 'Inicio de sesión diario 3/3 ✅', m.$('.kx-w__big').textContent);
-    m.reloj.t = Date.UTC(2026, 11, 17, 4, 0, 1); m.tic(); await tick();
-    check('a las 04:00:01 UTC salta el aviso', m.estado.alerts.length === 1, m.estado.alerts.length);
-    check('el aviso usa el nombre que da Kolex', /«Inicio de sesión diario»/.test(m.estado.alerts[0] || ''), m.estado.alerts[0]);
+    // nuevos, y a las 04:06 las tres: lo que se anotó está en diaNuevoEs().
+    const m0 = await montarEs();
+    check('a las 03:29 UTC, las tres cobradas', m0.$('.kx-w__big').textContent === 'Inicio de sesión diario 3/3 ✅', m0.$('.kx-w__big').textContent);
+    m0.reloj.t = Date.UTC(2026, 11, 17, 4, 0, 1); m0.tic(); await tick();
     const cats = ['Counter-Strike', 'Kings League', 'Esports World Cup'];
-    check('lo cobrado el 16 vuelve a pendiente', cats.every((c) => m.fila(c) && m.fila(c).v === 'Pendiente'), cats.map((c) => m.fila(c) && m.fila(c).v).join(' | '));
-    const L = 'Inicio de sesión diario';
-    const nueva = (cat, diarias) => { const d = lecturaEs(cat); d.data.daily = diarias; return d; };
-    m.sitio(urlMis(1), nueva(1, [q(48559, 1, L, 'misc', 1, 1, true, null, rw('silvercoins', 2000)),
-      q(90001, 1, 'Girar 10 veces', 'misc', 0, 10, false, null, rw('silvercoins', 5000)),
-      q(90002, 1, 'Girar 1 vez', 'misc', 0, 1, false, null, rw('silvercoins', 1000))]));
-    m.sitio(urlMis(73), nueva(73, [q(48561, 73, L, 'misc', 1, 1, true, null, rw('coronas', 500))]));
-    m.sitio(urlMis(205), nueva(205, [q(48560, 205, L, 'misc', 1, 1, true, null, rw('silvercoins', 2000))]));
+    check('lo cobrado el 16 vuelve a pendiente', cats.every((c) => m0.fila(c) && m0.fila(c).v === 'Pendiente'), cats.map((c) => m0.fila(c) && m0.fila(c).v).join(' | '));
+    check('y en ese mismo tic recarga', m0.estado.navegaciones.length === 1, m0.estado.navegaciones.length);
+    check('apuntando los tres Daily Login del 16', JSON.stringify(marcaDe(m0) && marcaDe(m0).ids) === JSON.stringify({ 1: 48541, 73: 48543, 205: 48542 }), JSON.stringify(marcaDe(m0)));
+    const m = await recargada(m0);
+    m.reloj.t = utc17(4, 6);
+    m.sitio(urlMis(1), diaNuevoEs(1)); await tick();
+    check('con lo leído tras recargar salta el aviso', m.estado.alerts.length === 1, m.estado.alerts.length);
+    check('el aviso usa el nombre que da Kolex', /«Inicio de sesión diario»/.test(m.estado.alerts[0] || ''), m.estado.alerts[0]);
+    m.sitio(urlMis(73), diaNuevoEs(73));
+    m.sitio(urlMis(205), diaNuevoEs(205));
     check('con la lectura de las 04:06, las tres por cobrar', cats.every((c) => m.fila(c) && m.fila(c).v === 'Reclámalo' && m.fila(c).tono === 'claim'), cats.map((c) => m.fila(c) && m.fila(c).v).join(' | '));
     check('el resumen, a cero', m.$('.kx-w__big').textContent === 'Inicio de sesión diario 0/3', m.$('.kx-w__big').textContent);
     check('los giros a cero no salen como algo que cobrar', !m.filas().some((f) => /^↳/.test(f.k)), m.filas().map((f) => f.k).join(' | '));
@@ -682,13 +968,20 @@ async function main() {
     check(L + ': el resumen lleva el nombre que da Kolex', resumen.replace(aislantes, '') === 'Inicio de sesión diario 0/3', resumen);
     check(L + (L === 'ar' ? ': el nombre va aislado para el bidi' : ': sin caracteres de aislamiento'),
       L === 'ar' ? resumen.indexOf(String.fromCharCode(0x2068) + 'Inicio de sesión diario' + String.fromCharCode(0x2069)) === 0 : !aislantes.test(resumen), JSON.stringify(resumen));
-    check(L + ': el aviso salta y lo cita', m.estado.alerts.length === 1 && (m.estado.alerts[0] || '').indexOf('Inicio de sesión diario') >= 0, m.estado.alerts[0]);
     const durHM = I18N[L] ? I18N[L].durHM.split('{h}').join('23').split('{m}').join('40') : '(sin bloque ' + L + ')';
     check(L + ': la cuenta atrás, con sus unidades', m.$('.kx-w__sub').textContent.indexOf(durHM) >= 0, m.$('.kx-w__sub').textContent);
     const rtl = L === 'ar';
     check(L + (rtl ? ': de derecha a izquierda, panel y ficha' : ': de izquierda a derecha'),
       rtl ? panel.dir === 'rtl' && !!ficha && ficha.dir === 'rtl' : !panel.dir && !!ficha && !ficha.dir, panel.dir + '/' + (ficha && ficha.dir));
-    m.win.close();
+    // A las 04:20 la hora de recargar ya pasó: recargó en el mismo tic, y el
+    // aviso sale en la página nueva con lo que trae Kolex.
+    check(L + ': recarga', m.estado.navegaciones.length === 1, m.estado.navegaciones.length);
+    const m2 = await recargada(m, { lang: 'en', i18nextLng: L });
+    m2.sitio(urlMis(1), diaNuevoEs(1)); await tick();
+    const aviso = m2.estado.alerts[0] || '';
+    check(L + ': el aviso salta y lo cita', m2.estado.alerts.length === 1 && aviso.indexOf('Inicio de sesión diario') >= 0, aviso);
+    check(L + ': el aviso, sin marcadores sueltos', !/\{[a-zA-Z]+\}/.test(aviso), aviso);
+    m2.win.close();
   }
 
   console.log('Racha completa sin cobrar');
@@ -1024,6 +1317,41 @@ async function main() {
       && (codigo.match(/alPulsarRecargar/g) || []).length === 2 && /addEventListener\('click', alPulsarRecargar\)/.test(codigo),
       (codigo.match(/\brefrescar\(/g) || []).length + '/' + (codigo.match(/alPulsarRecargar/g) || []).length);
     check('de la memoria de la app solo se recarga, nunca se escribe', !/setQueryData|invalidateQueries|removeQueries|resetQueries/.test(codigo));
+    // La recarga del reinicio: un solo location.reload(), dentro de
+    // recargarPagina(), que solo llama intentarRecarga().
+    check('una sola recarga de página en el código, la del reinicio', (codigo.match(/location\.reload\(/g) || []).length === 1
+      && (codigo.match(/\brecargarPagina\(/g) || []).length === 2 && /function recargarPagina\(\) \{ location\.reload\(\); \}/.test(codigo),
+      (codigo.match(/location\.reload\(/g) || []).length + '/' + (codigo.match(/\brecargarPagina\(/g) || []).length);
+  }
+
+  console.log('Control negativo: la recarga sin mirar si trajo el día anterior');
+  {
+    const ancla = 'if (deAyer && r.n < RECARGA_MAX && alertsOn()) {';
+    check('el ancla del control existe en la fuente', FUENTE.indexOf(ancla) >= 0);
+    const copia = FUENTE.replace(ancla, 'if (false) {');
+    check('la copia de verdad cambió', copia !== FUENTE);
+    const m = mount({ fuente: copia }); await tick();
+    m.sitio(urlMis(73), KL);
+    m.reloj.t = utc17(4, 0, 1); m.tic(); await tick();
+    const m2 = await recargada(m, { fuente: copia });
+    m2.sitio(urlMis(73), KL); await tick();
+    m2.reloj.t += 60000; m2.tic(); await tick();
+    check('así, con Kolex aún en el día anterior, avisa y NO vuelve a recargar', m2.estado.alerts.length === 1 && m2.estado.navegaciones.length === 0, m2.estado.alerts.length + '/' + m2.estado.navegaciones.length);
+    m2.win.close();
+  }
+
+  console.log('Control negativo: la recarga sin esperar a que haya calma');
+  {
+    const ancla = 'if (!r || !hayCalma()) return;';
+    check('el ancla del control existe en la fuente', FUENTE.indexOf(ancla) >= 0);
+    const copia = FUENTE.replace(ancla, 'if (!r) return;');
+    check('la copia de verdad cambió', copia !== FUENTE);
+    const m = mount({ fuente: copia }); await tick();
+    m.reloj.t = utc17(3, 59, 50);
+    m.win.dispatchEvent(new m.win.Event('pointerdown'));
+    m.reloj.t = utc17(4, 0, 1); m.tic(); await tick();
+    check('así, con un clic hace 11 s, SÍ recarga', m.estado.navegaciones.length === 1, m.estado.navegaciones.length);
+    m.win.close();
   }
 
   console.log('Control negativo: la escucha anulada');

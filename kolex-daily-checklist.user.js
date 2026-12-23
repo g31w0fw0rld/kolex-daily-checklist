@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Kolex Daily Checklist
 // @namespace    http://tampermonkey.net/
-// @version      1.0.0
+// @version      1.0.1
 // @description  Daily checklist for Kolex. Every category with quests pays a Daily Login you must claim by hand, and missing a day also costs its weekly and monthly login streaks. This panel shows, on any Kolex page, which ones you still owe today, when the free spin is back and how long until the reset, and warns you when the new day starts. It only reads: it never claims or spins. More under «Learn more» in the panel and on GitHub.
 // @icon         data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAHAElEQVRoge1ZbUybVRR+2rWlrIxeXui2CmMMHIwMmIgTdH6GISbGqdPNgVOcRvzh/PpTJn4k+kNjpjHDf84YMYtj/nCJi1vmNJkmWybMD0Rlgow50JG1Xd/S0pa2b48/Cq8t9337ASgu2ZM09J577j3n4d5z7rm3GsYEwmUM7UI7MFdcIbDQuEJgoaFLR1kPDR4SLaiFCZnzzN2PCE5iAl3MjhBST4xpedEg5uA2LJl35wEgE1rUYwkaxJy0xqXlybVYnNbks0G6NhS3UGXQhDW+TOihAQBEQOhiDmTF8D2FCXyb6Z2Dq/+g1p+FOpgAQLaxTcyDdsp+CIRfTD78qvclJ1DvZXg4nMspdsER1x7SBvBDxvwQyJvUoS5iipPdCXNc+64JMz4wOPDNYnecnNtCm8JsXpz6N9AYNHMybgXMWCR/P48gXJBmbbCqqhKhUBj9/f1pj+2FHwCQBx3yoQcA+W8sEqbRg5muWW0Tk2kxrFYr2ttfQDAYxKuvvoaxsTFMTPB7WA3vsL8AANWTWXjWv0xVjyMgATFrEI9givlZEAQcOvQZli9fDgBYv3497rijMSUCiWwo9XEx0GlwcEpyX5YjpQ01MjKKF9tfkts2WxtGRkaTjpOmbKjhfaOdk3Er8M1iN1YHjbgZWZzykM6PLq0TD0X4LDUTuXm5eO655wEAWm1qx02X1okhnV+x7xjG0W30cHLFGPiIXUSBaFCeKFtEiWhM6szeve8n1YnFKUzgWLao2Pc7JnGAKa+MRu1GlhvRw0ha/LlokuvLIC0KpAzV/1a6KAln4rwuoFgD5UsZ8GgljGvCimM5AlWVlQCAc3+cw/h4dMksFgusUwHZf6YfoVB0sqqqSpSWlkb1z/2B77//DpEIcXP9NvAbJieDyM5egqKVRYqO/NTXJ+tP+CYwNHSWm8cluvhYYkyg2M80mpqaiTGBbrzxJvJ4PERE1NPTQ4WFK+nqq1fT4cOHaSZOnDhBFRVVxJhAq1eXyvJbbr6VGBOoqamZG0NENDAwSIwJ1NnZSURE4XCYNmy4iRgTaMeOx2W9bduaaaa/CQls2bKVAoEAEREdP/41FRSsIKv1Kuru7pH1RFEkp9MZ50xR0aqkBAYGBuXP8eNfE2MCFRQU0pkzZ4iI6Pz5Edp09z0kSREiItqzp4NzPiGBAwc+oVAoRERERw4foaus+cSYQK1PPCnr7Nz5DOXlWYgxgR58sIkkSSIiIputLSkBJWcYE6i6uoZE0R23Qn19fZSfX6Cor5rftm7dAp1Oh97eXjy64zH4/NGAvab6GgDAqVPfYt++fQiHoyfD0aNH8eWXXwEAqqur1aaV4XI54XI5sX//x3Hy4eFh2Gw2ue12u/HIIy2qh2DSBL1u3Tq0tLQkdSgWGs3cLjzFxcXyd7PZjIqKClVdVUvvvbcXL7/8CgDgzTffQGtrKwDgxx9+BADU1dVi+/bt0OmihUdjYyM2bqwHAPT29iZ1MicnFzk5uWhqao6TNzQ0oK0tugIORzT3d3TsQVHRSuWJkmWh3bt3yzKbbRcXxKOjozQ4OJgwiAcGBumpp3ZSTc115PP5VIO4rKycLl68SERE3d09tGZNOdnt9in9AVqxYmV6WYgxgQQhlz78sDOORLpplIjI7w9Qbe0NcWkxluCyZVbq7u4mIiKn00llZeXEmECbN98v6+3f38URSOkgyzAYUFZWBgDweD0YHj4X1U3xIJvGhbEx2O12Tg4AZ4eHUbxqFQDgksuF0dF/Dqzy8nLoddGq56e+vrhxqqUEi+hgokWKpYQeGhSGjf9ZKeHWhuHVKNfBikGshwbPjluxNMzfgADgcXEZin0Zc3A5HsW+DDwqLlXsWxrW42n3cuimLvgzoUigWbRgFZSr0XoPk18QkmHjxnrU1Fybku4GZKHeo3wfL4MRD4jKJTxXTt/iM+N2LFFULglnollKfhewWCyorb0eu3a1gYjw+utv4PTp72C38xeSWDRLuTgbDmBYF+D67oQZvwcmcXrGnYBbgZZgnqqBFm+e6nUzFkSEtjYb1q5di4qKCrS3vwCi5NfRRQB2eC2q/a0Bvo8jkMhBg8o+nAmHw4GOPe/K7bfeels+lJIhkQ2lvoSvEvf5c3CrPxsREDrYhZQcmIYkSbj33s3QaACDQTmeEuEZ0QotNBCSrDlHwIuI/LxXCAMK0zYdxacHD85yZBRKb6RjCHEybgsdhZtT+r/gmG6ck3ErcIhdwoVACKWBxBf3kogRjkn+5WI2KInwtr5AvLP9mX7FRzbFGDht9HDpCohur2nUwYQ6f2rnQTqYtvExS5xyp5FW4f4r5qd0SISf07SRFoHPzS6chHcOz73qkACchBefs0tpjVMt5i4XXPa/Ul4hsNC4QmCh8Te1W0SVWcvFGAAAAABJRU5ErkJggg==
 // @match        https://kolex.gg/*
@@ -16,7 +16,7 @@
 (function () {
     'use strict';
 
-    const SCRIPT_VERSION = '1.0.0';
+    const SCRIPT_VERSION = '1.0.1';
 
     // ------------------------------------------------------------------
     // Qué es esto, y qué NO es
@@ -31,6 +31,8 @@
     // panel solo te lleva a la categoría o a la ruleta; el «Claim Reward» lo
     // pulsa la persona. El ↻ le pide a la propia aplicación que repita sus
     // consultas, y solo cuando lo pulsas: no hay ningún temporizador que lo haga.
+    // Lo único que el script hace solo es recargar la página al reinicio, como
+    // un F5, si el aviso está puesto (ver «La recarga del reinicio»).
     //
     // Corre en `document-start` para escuchar también las respuestas: es la
     // segunda vía, por si la memoria de la aplicación no se encuentra.
@@ -116,7 +118,7 @@
             bandMany: 'Día nuevo en Kolex: te falta cobrar «{login}» en {n} categorías.',
             bandClose: 'Pulsa para darlo por visto.',
             dialog: 'Kolex: empezó el día nuevo ({h}). Te falta cobrar «{login}» en: {lista}.',
-            alertOn: 'Avisarme al reinicio ({h})',
+            alertOn: 'Avisarme y recargar al reinicio ({h})',
             move: 'Mover el panel a otra esquina',
             info: 'Saber más',
             fold: 'Plegar o desplegar el panel',
@@ -125,7 +127,7 @@
             refreshMissing: 'Sin leer: {lista}. Ábrelas, o pulsa ↻ en la portada o en Quests.',
             refreshNoApp: 'No encuentro la memoria de la app de Kolex en esta página. Abre una categoría y el panel la lee al entrar.',
             tipSummary: 'Categorías que ya cobraron hoy «{login}», de las que lo tienen. El día de Kolex va de {corte} a {corte} UTC: las {h} en tu hora.',
-            tipAlert: 'A la hora del reinicio, si tienes Kolex abierto en alguna pestaña, el panel te avisa con un diálogo, una marca en el título de la pestaña y una banda aquí. Si la pestaña está en segundo plano, el diálogo espera a que vuelvas. Con varias pestañas abiertas, el diálogo sale una sola vez.',
+            tipAlert: 'A la hora del reinicio, si tienes Kolex abierto en alguna pestaña, el panel pone una marca en el título de la pestaña y una banda aquí, recarga la página para que Kolex traiga las misiones nuevas y te avisa con un diálogo. Si estás usando la página, la recarga espera a que la dejes quieta. Con la pestaña en segundo plano, el diálogo espera a que vuelvas; con varias pestañas abiertas, sale una sola vez.',
             tipDone: 'Cobrado hoy a las {h}: {p}.',
             tipClaim: 'Listo para cobrar: {p}. Pulsa la fila para ir a la categoría; ahí el sitio te ofrece «Claim Reward».',
             tipTodo: 'Sin cobrar desde el último reinicio ({h}). Pulsa la fila para ir a la categoría: al entrar, el sitio te ofrece «Claim Reward».',
@@ -152,8 +154,9 @@
             mRacha: 'Al pasar el ratón por una categoría ves cómo va su racha: los días cobrados esta semana y este mes, el premio de cada racha y si todavía puedes completarla.',
             mRuleta: 'La tirada gratis de la ruleta vuelve 30 minutos después de la anterior. El panel lo sabe en cuanto lo sabe la app: al cargar la ruleta, que es de la categoría Counter-Strike, y justo después de cada giro. Pulsar su fila te lleva primero a Counter-Strike y después a la ruleta: Kolex solo la ofrece con esa categoría activa.',
             mAviso: 'El aviso necesita una pestaña de Kolex abierta: un script del navegador no puede despertar a una página cerrada. Si la pestaña está en segundo plano, ves la marca en su título y el diálogo sale al volver.',
+            mRecarga: 'Al reinicio, el panel recarga la página, como harías tú con F5: sin eso, Kolex seguiría enseñando las misiones de ayer, que su app guarda en memoria. Si en ese momento no puede —porque estás usando la página o el equipo estaba en reposo—, recarga en cuanto puede cualquier pestaña de Kolex abierta desde antes del reinicio. Es lo único que el script hace sin que lo pulses, y va con la casilla del aviso. Para no cortarte lo que estés haciendo, con la pestaña a la vista espera a que lleves 20 segundos sin pulsar ni teclear, y nunca recarga con un diálogo abierto ni con texto escrito en un campo. Si tras recargar Kolex todavía trae el día anterior, vuelve a probar al minuto, hasta tres veces.',
             infoPrivacy: 'Privacidad',
-            infoPrivacyText: 'Tus ajustes —esquina del panel, el aviso— y lo último leído de cada categoría se guardan solo en tu navegador. El script no hace peticiones propias ni toca tu sesión: lee lo que Kolex ya descarga, y el ↻ solo le pide a la propia app que repita sus consultas. No hay terceros y no se envía nada al autor del script.',
+            infoPrivacyText: 'Tus ajustes —esquina del panel, el aviso— y lo último leído de cada categoría se guardan solo en tu navegador. El script no hace peticiones propias ni toca tu sesión: lee lo que Kolex ya descarga, el ↻ solo le pide a la propia app que repita sus consultas, y al reinicio, con el aviso puesto, recarga la página como un F5. No hay terceros y no se envía nada al autor del script.',
             accept: 'Aceptar',
         },
         en: {
@@ -171,7 +174,7 @@
             bandMany: 'New day on Kolex: «{login}» still to claim in {n} categories.',
             bandClose: 'Click to mark it as seen.',
             dialog: 'Kolex: the new day has started ({h}). «{login}» still to claim in: {lista}.',
-            alertOn: 'Warn me at the reset ({h})',
+            alertOn: 'Warn me and reload at the reset ({h})',
             move: 'Move the panel to another corner',
             info: 'Learn more',
             fold: 'Fold or unfold the panel',
@@ -180,7 +183,7 @@
             refreshMissing: 'Not read: {lista}. Open them, or press ↻ on the home page or in Quests.',
             refreshNoApp: 'I cannot find the Kolex app’s memory on this page. Open a category and the panel reads it when you get there.',
             tipSummary: 'Categories that have claimed «{login}» today, out of those that have it. The Kolex day runs from {corte} to {corte} UTC: {h} your time.',
-            tipAlert: 'At the reset, if Kolex is open in any tab, the panel warns you with a dialog, a mark on the tab title and a band here. If the tab is in the background, the dialog waits until you come back. With several tabs open, the dialog shows only once.',
+            tipAlert: 'At the reset, if Kolex is open in any tab, the panel puts a mark on the tab title and a band here, reloads the page so that Kolex brings the new quests, and warns you with a dialog. If you are using the page, the reload waits until you leave it alone. With the tab in the background, the dialog waits until you come back; with several tabs open, it shows only once.',
             tipDone: 'Claimed today at {h}: {p}.',
             tipClaim: 'Ready to claim: {p}. Click the row to go to the category; the site offers you «Claim Reward» there.',
             tipTodo: 'Not claimed since the last reset ({h}). Click the row to go to the category: when you open it, the site offers you «Claim Reward».',
@@ -207,8 +210,9 @@
             mRacha: 'Hovering a category shows how its streak is going: the days claimed this week and this month, what each streak pays and whether you can still complete it.',
             mRuleta: 'The wheel’s free spin comes back 30 minutes after the previous one. The panel knows as soon as the app does: when the wheel loads, which belongs to the Counter-Strike category, and right after every spin. Clicking its row first switches to Counter-Strike and then opens the wheel: Kolex only offers it with that category active.',
             mAviso: 'The warning needs a Kolex tab open: a browser script cannot wake up a closed page. If the tab is in the background, you see the mark on its title and the dialog shows when you come back.',
+            mRecarga: 'At the reset, the panel reloads the page, just as you would with F5: without it, Kolex would keep showing the quests from yesterday, which its app keeps in memory. If it cannot at that moment —because you are using the page or the computer was asleep—, it reloads any Kolex tab opened before the reset as soon as it can. It is the only thing the script does without you pressing anything, and it goes with the warning checkbox. So as not to cut off what you are doing, with the tab in view it waits until you have gone 20 seconds without clicking or typing, and it never reloads with a dialog open or with text typed in a field. If after the reload Kolex still brings the previous day, it tries again a minute later, up to three times.',
             infoPrivacy: 'Privacy',
-            infoPrivacyText: 'Your settings —panel corner, the warning— and the last thing read from each category stay in your browser only. The script makes no requests of its own and does not touch your session: it reads what Kolex already downloads, and ↻ only asks the app itself to repeat its queries. No third parties, and nothing is sent to the script author.',
+            infoPrivacyText: 'Your settings —panel corner, the warning— and the last thing read from each category stay in your browser only. The script makes no requests of its own and does not touch your session: it reads what Kolex already downloads, ↻ only asks the app itself to repeat its queries, and at the reset, with the warning on, it reloads the page like an F5. No third parties, and nothing is sent to the script author.',
             accept: 'OK',
         },
         de: {
@@ -228,7 +232,7 @@
             bandMany: 'Neuer Tag auf Kolex: „{login}“ musst du noch in {n} Kategorien abholen.',
             bandClose: 'Klicke, um es als gesehen zu markieren.',
             dialog: 'Kolex: Der neue Tag hat begonnen ({h}). „{login}“ musst du noch abholen in: {lista}.',
-            alertOn: 'Beim Reset warnen ({h})',
+            alertOn: 'Beim Reset warnen und neu laden ({h})',
             move: 'Panel in eine andere Ecke verschieben',
             info: 'Mehr erfahren',
             fold: 'Panel ein- oder ausklappen',
@@ -237,7 +241,7 @@
             refreshMissing: 'Nicht eingelesen: {lista}. Öffne sie oder klicke auf der Startseite oder in Quests auf ↻.',
             refreshNoApp: 'Ich finde den Speicher der Kolex-App auf dieser Seite nicht. Öffne eine Kategorie, dann liest das Panel sie, sobald du dort bist.',
             tipSummary: 'Kategorien, in denen du „{login}“ heute schon abgeholt hast, von allen, die diese Mission haben. Der Kolex-Tag geht von {corte} bis {corte} UTC: bei dir {h} Uhr.',
-            tipAlert: 'Wenn Kolex zur Reset-Zeit in irgendeinem Tab offen ist, warnt dich das Panel mit einem Dialog, einer Markierung im Tab-Titel und einem Band hier. Ist der Tab im Hintergrund, wartet der Dialog, bis du zurückkommst. Bei mehreren offenen Tabs erscheint der Dialog nur einmal.',
+            tipAlert: 'Wenn Kolex zur Reset-Zeit in irgendeinem Tab offen ist, setzt das Panel eine Markierung in den Tab-Titel und ein Band hier, lädt die Seite neu, damit Kolex die neuen Missionen holt, und warnt dich mit einem Dialog. Benutzt du die Seite gerade, wartet das Neuladen, bis du sie in Ruhe lässt. Ist der Tab im Hintergrund, wartet der Dialog, bis du zurückkommst; bei mehreren offenen Tabs erscheint er nur einmal.',
             tipDone: 'Heute um {h} Uhr abgeholt: {p}.',
             tipClaim: 'Bereit zum Abholen: {p}. Klicke auf die Zeile, um zur Kategorie zu gehen; dort bietet dir die Seite „Claim Reward“ an.',
             tipTodo: 'Seit dem letzten Reset ({h}) nicht abgeholt. Klicke auf die Zeile, um zur Kategorie zu gehen: Beim Öffnen bietet dir die Seite „Claim Reward“ an.',
@@ -273,8 +277,9 @@
             mRacha: 'Fährst du mit der Maus über eine Kategorie, siehst du, wie es um ihre Serie steht: die abgeholten Tage dieser Woche und dieses Monats, die Belohnung jeder Serie und ob du sie noch schaffen kannst.',
             mRuleta: 'Die Gratis-Drehung am Glücksrad kommt 30 Minuten nach der vorherigen wieder. Das Panel weiß es, sobald die App es weiß: wenn das Glücksrad geladen wird, das zur Kategorie Counter-Strike gehört, und direkt nach jeder Drehung. Ein Klick auf ihre Zeile wechselt zuerst zu Counter-Strike und öffnet dann das Glücksrad: Kolex bietet es nur an, wenn diese Kategorie aktiv ist.',
             mAviso: 'Die Warnung braucht einen offenen Kolex-Tab: Ein Browser-Skript kann keine geschlossene Seite aufwecken. Ist der Tab im Hintergrund, siehst du die Markierung in seinem Titel, und der Dialog erscheint, wenn du zurückkommst.',
+            mRecarga: 'Zum Reset lädt das Panel die Seite neu, so wie du es mit F5 tun würdest: Ohne das würde Kolex weiter die Missionen von gestern zeigen, die seine App im Speicher hält. Geht es in dem Moment nicht – weil du die Seite gerade benutzt oder der Computer im Ruhezustand war –, lädt es jeden Kolex-Tab, der schon vor dem Reset offen war, neu, sobald es kann. Es ist das Einzige, was das Skript tut, ohne dass du etwas drückst, und es hängt am Kästchen der Warnung. Damit es dich nicht mitten in etwas unterbricht, wartet es bei sichtbarem Tab, bis du 20 Sekunden lang nichts geklickt oder getippt hast, und es lädt nie neu, solange ein Dialog offen ist oder in einem Feld Text steht. Bringt Kolex nach dem Neuladen noch den Vortag, versucht es es eine Minute später erneut, bis zu dreimal.',
             infoPrivacy: 'Datenschutz',
-            infoPrivacyText: 'Deine Einstellungen – Panel-Ecke, die Warnung – und das zuletzt Gelesene jeder Kategorie werden nur in deinem Browser gespeichert. Das Skript stellt keine eigenen Anfragen und rührt deine Sitzung nicht an: Es liest, was Kolex ohnehin herunterlädt, und ↻ bittet nur die App selbst, ihre Abfragen zu wiederholen. Es gibt keine Dritten, und an den Autor des Skripts wird nichts gesendet.',
+            infoPrivacyText: 'Deine Einstellungen – Panel-Ecke, die Warnung – und das zuletzt Gelesene jeder Kategorie werden nur in deinem Browser gespeichert. Das Skript stellt keine eigenen Anfragen und rührt deine Sitzung nicht an: Es liest, was Kolex ohnehin herunterlädt, ↻ bittet nur die App selbst, ihre Abfragen zu wiederholen, und zum Reset lädt es bei eingeschalteter Warnung die Seite neu wie ein F5. Es gibt keine Dritten, und an den Autor des Skripts wird nichts gesendet.',
             accept: 'OK',
         },
         fr: {
@@ -294,7 +299,7 @@
             bandMany: 'Nouveau jour sur Kolex : il te reste à récupérer « {login} » dans {n} catégories.',
             bandClose: 'Clique pour le marquer comme vu.',
             dialog: 'Kolex : le nouveau jour a commencé ({h}). Il te reste à récupérer « {login} » dans : {lista}.',
-            alertOn: 'M’avertir à la réinitialisation ({h})',
+            alertOn: 'M’avertir et recharger à la réinitialisation ({h})',
             move: 'Déplacer le panneau dans un autre coin',
             info: 'En savoir plus',
             fold: 'Replier ou déplier le panneau',
@@ -303,7 +308,7 @@
             refreshMissing: 'Non lues : {lista}. Ouvre-les ou, sur la page d’accueil ou dans Quests, clique sur ↻.',
             refreshNoApp: 'Je ne trouve pas la mémoire de l’appli Kolex sur cette page. Ouvre une catégorie et le panneau la lit dès que tu y entres.',
             tipSummary: 'Catégories où tu as déjà récupéré « {login} » aujourd’hui, parmi celles qui ont cette mission. Le jour de Kolex va de {corte} à {corte} UTC : soit {h} chez toi.',
-            tipAlert: 'À l’heure de la réinitialisation, si Kolex est ouvert dans un onglet, le panneau t’avertit avec une boîte de dialogue, une marque dans le titre de l’onglet et un bandeau ici. Si l’onglet est en arrière-plan, la boîte de dialogue attend que tu reviennes. Avec plusieurs onglets ouverts, elle ne s’affiche qu’une fois.',
+            tipAlert: 'À l’heure de la réinitialisation, si Kolex est ouvert dans un onglet, le panneau met une marque dans le titre de l’onglet et un bandeau ici, recharge la page pour que Kolex apporte les nouvelles missions, et t’avertit avec une boîte de dialogue. Si tu utilises la page, le rechargement attend que tu la laisses tranquille. Si l’onglet est en arrière-plan, la boîte de dialogue attend que tu reviennes ; avec plusieurs onglets ouverts, elle ne s’affiche qu’une fois.',
             tipDone: 'Récupéré aujourd’hui à {h} : {p}.',
             tipClaim: 'Prêt à récupérer : {p}. Clique sur la ligne pour aller à la catégorie ; là, le site te propose « Claim Reward ».',
             tipTodo: 'Non récupéré depuis la dernière réinitialisation ({h}). Clique sur la ligne pour aller à la catégorie : quand tu y entres, le site te propose « Claim Reward ».',
@@ -339,8 +344,9 @@
             mRacha: 'En survolant une catégorie avec la souris, tu vois où en est sa série : les jours récupérés cette semaine et ce mois-ci, la récompense de chaque série et si tu peux encore la compléter.',
             mRuleta: 'Le tour gratuit de la roue revient 30 minutes après le précédent. Le panneau le sait dès que l’appli le sait : au chargement de la roue, qui appartient à la catégorie Counter-Strike, et juste après chaque tour. Cliquer sur sa ligne passe d’abord à Counter-Strike, puis ouvre la roue : Kolex ne la propose qu’avec cette catégorie active.',
             mAviso: 'L’alerte a besoin d’un onglet Kolex ouvert : un script de navigateur ne peut pas réveiller une page fermée. Si l’onglet est en arrière-plan, tu vois la marque dans son titre et la boîte de dialogue s’affiche à ton retour.',
+            mRecarga: 'À la réinitialisation, le panneau recharge la page, comme tu le ferais avec F5 : sans cela, Kolex continuerait d’afficher les missions d’hier, que son appli garde en mémoire. S’il ne peut pas à ce moment-là – parce que tu utilises la page ou que l’ordinateur était en veille –, il recharge dès qu’il peut tout onglet Kolex ouvert avant la réinitialisation. C’est la seule chose que le script fait sans que tu appuies sur quoi que ce soit, et elle va avec la case de l’alerte. Pour ne pas t’interrompre, quand l’onglet est visible il attend que tu sois resté 20 secondes sans cliquer ni taper, et il ne recharge jamais avec une boîte de dialogue ouverte ni avec du texte saisi dans un champ. Si après le rechargement Kolex affiche encore la veille, il réessaie une minute plus tard, jusqu’à trois fois.',
             infoPrivacy: 'Confidentialité',
-            infoPrivacyText: 'Tes réglages – coin du panneau, l’alerte – et la dernière lecture de chaque catégorie restent uniquement dans ton navigateur. Le script ne fait aucune requête de son côté et ne touche pas à ta session : il lit ce que Kolex télécharge déjà, et ↻ ne fait que demander à l’appli elle-même de refaire ses requêtes. Aucun tiers, et rien n’est envoyé à l’auteur du script.',
+            infoPrivacyText: 'Tes réglages – coin du panneau, l’alerte – et la dernière lecture de chaque catégorie restent uniquement dans ton navigateur. Le script ne fait aucune requête de son côté et ne touche pas à ta session : il lit ce que Kolex télécharge déjà, ↻ ne fait que demander à l’appli elle-même de refaire ses requêtes, et à la réinitialisation, avec l’alerte activée, il recharge la page comme un F5. Aucun tiers, et rien n’est envoyé à l’auteur du script.',
             accept: 'D’accord',
         },
         it: {
@@ -360,7 +366,7 @@
             bandMany: 'Nuovo giorno su Kolex: devi ancora riscuotere «{login}» in {n} categorie.',
             bandClose: 'Fai clic per segnarlo come visto.',
             dialog: 'Kolex: è iniziato il nuovo giorno ({h}). Devi ancora riscuotere «{login}» in: {lista}.',
-            alertOn: 'Avvisami al reset ({h})',
+            alertOn: 'Avvisami e ricarica al reset ({h})',
             move: 'Sposta il pannello in un altro angolo',
             info: 'Scopri di più',
             fold: 'Comprimi o espandi il pannello',
@@ -369,7 +375,7 @@
             refreshMissing: 'Non lette: {lista}. Aprile, oppure premi ↻ nella pagina iniziale o in Quests.',
             refreshNoApp: 'Non trovo la memoria dell’app di Kolex in questa pagina. Apri una categoria e il pannello la legge quando entri.',
             tipSummary: 'Categorie in cui hai già riscosso oggi «{login}», su quelle che ce l’hanno. Il giorno di Kolex va dalle {corte} alle {corte} UTC: le {h} nel tuo fuso orario.',
-            tipAlert: 'All’ora del reset, se hai Kolex aperto in qualche scheda, il pannello ti avvisa con una finestra di dialogo, un segno nel titolo della scheda e una fascia qui. Se la scheda è in secondo piano, la finestra aspetta che tu torni. Con più schede aperte, la finestra compare una sola volta.',
+            tipAlert: 'All’ora del reset, se hai Kolex aperto in qualche scheda, il pannello mette un segno nel titolo della scheda e una fascia qui, ricarica la pagina perché Kolex porti le nuove missioni e ti avvisa con una finestra di dialogo. Se stai usando la pagina, la ricarica aspetta che tu la lasci stare. Se la scheda è in secondo piano, la finestra aspetta che tu torni; con più schede aperte, compare una sola volta.',
             tipDone: 'Riscosso oggi alle {h}: {p}.',
             tipClaim: 'Pronto da riscuotere: {p}. Fai clic sulla riga per andare alla categoria; lì il sito ti offre «Claim Reward».',
             tipTodo: 'Non riscosso dall’ultimo reset ({h}). Fai clic sulla riga per andare alla categoria: quando entri, il sito ti offre «Claim Reward».',
@@ -405,8 +411,9 @@
             mRacha: 'Passando il mouse su una categoria vedi come va la sua serie: i giorni riscossi questa settimana e questo mese, il premio di ogni serie e se puoi ancora completarla.',
             mRuleta: 'Il giro gratis della ruota torna 30 minuti dopo il precedente. Il pannello lo sa appena lo sa l’app: quando carica la ruota, che è della categoria Counter-Strike, e subito dopo ogni giro. Fare clic sulla sua riga passa prima a Counter-Strike e poi apre la ruota: Kolex la offre solo con quella categoria attiva.',
             mAviso: 'L’avviso ha bisogno di una scheda di Kolex aperta: uno script del browser non può risvegliare una pagina chiusa. Se la scheda è in secondo piano, vedi il segno nel suo titolo e la finestra di dialogo compare quando torni.',
+            mRecarga: 'Al reset, il pannello ricarica la pagina, come faresti tu con F5: senza, Kolex continuerebbe a mostrare le missioni di ieri, che la sua app tiene in memoria. Se in quel momento non può — perché stai usando la pagina o il computer era in standby —, ricarica appena può ogni scheda di Kolex aperta da prima del reset. È l’unica cosa che lo script fa senza che tu prema nulla, e va con la casella dell’avviso. Per non interromperti, con la scheda in vista aspetta che tu sia rimasto 20 secondi senza cliccare né scrivere, e non ricarica mai con una finestra di dialogo aperta o con del testo scritto in un campo. Se dopo la ricarica Kolex porta ancora il giorno prima, riprova un minuto dopo, fino a tre volte.',
             infoPrivacy: 'Privacy',
-            infoPrivacyText: 'Le tue impostazioni — l’angolo del pannello, l’avviso — e l’ultima cosa letta da ogni categoria restano salvate solo nel tuo browser. Lo script non fa richieste proprie né tocca la tua sessione: legge ciò che Kolex scarica già, e ↻ chiede solo all’app stessa di ripetere le sue richieste. Non ci sono terze parti e non viene inviato nulla all’autore dello script.',
+            infoPrivacyText: 'Le tue impostazioni — l’angolo del pannello, l’avviso — e l’ultima cosa letta da ogni categoria restano salvate solo nel tuo browser. Lo script non fa richieste proprie né tocca la tua sessione: legge ciò che Kolex scarica già, ↻ chiede solo all’app stessa di ripetere le sue richieste, e al reset, con l’avviso attivo, ricarica la pagina come un F5. Non ci sono terze parti e non viene inviato nulla all’autore dello script.',
             accept: 'OK',
         },
         pt: {
@@ -426,7 +433,7 @@
             bandMany: 'Novo dia no Kolex: você ainda precisa resgatar “{login}” em {n} categorias.',
             bandClose: 'Clique para marcar como visto.',
             dialog: 'Kolex: o novo dia começou ({h}). Você ainda precisa resgatar “{login}” em: {lista}.',
-            alertOn: 'Me avisar no reinício ({h})',
+            alertOn: 'Me avisar e recarregar no reinício ({h})',
             move: 'Mover o painel para outro canto',
             info: 'Saiba mais',
             fold: 'Recolher ou expandir o painel',
@@ -435,7 +442,7 @@
             refreshMissing: 'Não lidas: {lista}. Abra essas categorias ou clique em ↻ na página inicial ou em Quests.',
             refreshNoApp: 'Não encontro a memória do app do Kolex nesta página. Abra uma categoria e o painel a lê quando você entrar.',
             tipSummary: 'Categorias em que você já resgatou “{login}” hoje, entre as que têm essa missão. O dia do Kolex vai das {corte} às {corte} UTC: às {h} no seu horário.',
-            tipAlert: 'Na hora do reinício, se você tiver o Kolex aberto em alguma aba, o painel avisa com uma caixa de diálogo, uma marca no título da aba e uma faixa aqui. Se a aba estiver em segundo plano, o diálogo espera você voltar. Com várias abas abertas, o diálogo aparece uma vez só.',
+            tipAlert: 'Na hora do reinício, se você tiver o Kolex aberto em alguma aba, o painel põe uma marca no título da aba e uma faixa aqui, recarrega a página para o Kolex trazer as missões novas e avisa com uma caixa de diálogo. Se você estiver usando a página, a recarga espera você deixá-la parada. Com a aba em segundo plano, o diálogo espera você voltar; com várias abas abertas, aparece uma vez só.',
             tipDone: 'Resgatado hoje às {h}: {p}.',
             tipClaim: 'Pronto para resgatar: {p}. Clique na linha para ir à categoria; lá o site oferece “Claim Reward”.',
             tipTodo: 'Não resgatado desde o último reinício ({h}). Clique na linha para ir à categoria: ao entrar, o site oferece “Claim Reward”.',
@@ -471,8 +478,9 @@
             mRacha: 'Ao passar o mouse sobre uma categoria, você vê como vai a sequência dela: os dias resgatados nesta semana e neste mês, o prêmio de cada sequência e se ainda dá para completá-la.',
             mRuleta: 'O giro grátis da roleta volta 30 minutos depois do anterior. O painel fica sabendo assim que o app fica: ao carregar a roleta, que é da categoria Counter-Strike, e logo depois de cada giro. Clicar na linha dele leva você primeiro para Counter-Strike e depois para a roleta: o Kolex só a oferece com essa categoria ativa.',
             mAviso: 'O aviso precisa de uma aba do Kolex aberta: um script do navegador não consegue acordar uma página fechada. Se a aba estiver em segundo plano, você vê a marca no título dela e o diálogo aparece quando você voltar.',
+            mRecarga: 'No reinício, o painel recarrega a página, como você faria com F5: sem isso, o Kolex continuaria mostrando as missões de ontem, que o app dele guarda na memória. Se não puder naquele momento — porque você está usando a página ou o computador estava em repouso —, recarrega assim que puder qualquer aba do Kolex aberta desde antes do reinício. É a única coisa que o script faz sem você apertar nada, e vai junto com a caixa de seleção do aviso. Para não cortar o que você estiver fazendo, com a aba à vista ele espera você ficar 20 segundos sem clicar nem digitar, e nunca recarrega com uma caixa de diálogo aberta nem com texto digitado num campo. Se depois de recarregar o Kolex ainda trouxer o dia anterior, tenta de novo um minuto depois, até três vezes.',
             infoPrivacy: 'Privacidade',
-            infoPrivacyText: 'Suas configurações — o canto do painel, o aviso — e a última leitura de cada categoria ficam salvas só no seu navegador. O script não faz requisições próprias nem mexe na sua sessão: lê o que o Kolex já baixa, e o ↻ só pede ao próprio app que repita as consultas dele. Não há terceiros e nada é enviado ao autor do script.',
+            infoPrivacyText: 'Suas configurações — o canto do painel, o aviso — e a última leitura de cada categoria ficam salvas só no seu navegador. O script não faz requisições próprias nem mexe na sua sessão: lê o que o Kolex já baixa, o ↻ só pede ao próprio app que repita as consultas dele, e no reinício, com o aviso ligado, recarrega a página como um F5. Não há terceiros e nada é enviado ao autor do script.',
             accept: 'Aceitar',
         },
         ru: {
@@ -492,7 +500,7 @@
             bandMany: 'Новый день в Kolex: осталось забрать награду за задание «{login}» в {n} категориях.',
             bandClose: 'Нажми, чтобы отметить как просмотренное.',
             dialog: 'Kolex: начался новый день ({h}). Категории, где осталось забрать награду за задание «{login}»: {lista}.',
-            alertOn: 'Оповещать при сбросе ({h})',
+            alertOn: 'Оповещать и обновлять при сбросе ({h})',
             move: 'Переместить панель в другой угол',
             info: 'Подробнее',
             fold: 'Свернуть или развернуть панель',
@@ -501,7 +509,7 @@
             refreshMissing: 'Не прочитано: {lista}. Открой их или нажми ↻ на главной странице или в Quests.',
             refreshNoApp: 'Не нахожу память приложения Kolex на этой странице. Открой категорию, и панель прочитает её, как только ты зайдёшь.',
             tipSummary: 'Категории, где награда за задание «{login}» сегодня уже забрана, из тех, где это задание есть. День в Kolex идёт с {corte} до {corte} UTC: по твоему времени это {h}.',
-            tipAlert: 'В момент сброса, если Kolex открыт в какой-нибудь вкладке, панель оповестит тебя диалогом, отметкой в заголовке вкладки и баннером здесь. Если вкладка в фоне, диалог подождёт, пока ты вернёшься. Если открыто несколько вкладок, диалог появится только один раз.',
+            tipAlert: 'В момент сброса, если Kolex открыт в какой-нибудь вкладке, панель ставит отметку в заголовке вкладки и баннер здесь, перезагружает страницу, чтобы Kolex подгрузил новые задания, и оповещает тебя диалогом. Если ты пользуешься страницей, перезагрузка подождёт, пока ты её не оставишь. Если вкладка в фоне, диалог подождёт, пока ты вернёшься; если открыто несколько вкладок, он появится только один раз.',
             tipDone: 'Забрано сегодня в {h}: {p}.',
             tipClaim: 'Можно забрать: {p}. Нажми на строку, чтобы перейти в категорию; там сайт предложит тебе «Claim Reward».',
             tipTodo: 'Не забрано с последнего сброса ({h}). Нажми на строку, чтобы перейти в категорию: когда зайдёшь, сайт предложит тебе «Claim Reward».',
@@ -537,8 +545,9 @@
             mRacha: 'Когда наводишь курсор на категорию, ты видишь, как идёт её серия: дни с забранной наградой на этой неделе и в этом месяце, награду за каждую серию и то, можешь ли ты ещё её завершить.',
             mRuleta: 'Бесплатный спин рулетки возвращается через 30 минут после предыдущего. Панель узнаёт об этом, как только узнаёт приложение: при загрузке рулетки, которая относится к категории Counter-Strike, и сразу после каждого спина. Если нажать на его строку, панель сначала переключит категорию на Counter-Strike, а потом откроет рулетку: Kolex показывает её, только когда выбрана эта категория.',
             mAviso: 'Для оповещения нужна открытая вкладка Kolex: скрипт в браузере не может разбудить закрытую страницу. Если вкладка в фоне, ты увидишь отметку в её заголовке, а диалог появится, когда ты вернёшься.',
+            mRecarga: 'В момент сброса панель перезагружает страницу — так же, как ты сделал бы это клавишей F5: без этого Kolex продолжал бы показывать вчерашние задания, которые его приложение держит в памяти. Если в этот момент не получается — ты пользуешься страницей или компьютер был в спящем режиме, — он перезагружает любую вкладку Kolex, открытую ещё до сброса, как только сможет. Это единственное, что скрипт делает без твоего нажатия, и оно привязано к флажку оповещения. Чтобы не прерывать тебя на полпути, при видимой вкладке он ждёт, пока ты 20 секунд ничего не нажимаешь и не печатаешь, и никогда не перезагружает страницу, если открыт диалог или в поле набран текст. Если после перезагрузки Kolex всё ещё показывает предыдущий день, он пробует снова через минуту, до трёх раз.',
             infoPrivacy: 'Конфиденциальность',
-            infoPrivacyText: 'Твои настройки — угол панели, оповещение — и последнее прочитанное по каждой категории хранятся только в твоём браузере. Скрипт не делает собственных запросов и не трогает твою сессию: он читает то, что Kolex и так загружает, а ↻ лишь просит само приложение повторить свои запросы. Никаких третьих лиц, и автору скрипта ничего не отправляется.',
+            infoPrivacyText: 'Твои настройки — угол панели, оповещение — и последнее прочитанное по каждой категории хранятся только в твоём браузере. Скрипт не делает собственных запросов и не трогает твою сессию: он читает то, что Kolex и так загружает, ↻ лишь просит само приложение повторить свои запросы, а при сбросе, если оповещение включено, он перезагружает страницу, как F5. Никаких третьих лиц, и автору скрипта ничего не отправляется.',
             accept: 'Принять',
         },
         zh: {
@@ -558,7 +567,7 @@
             bandMany: 'Kolex 新的一天：你还有 {n} 个分类的「{login}」没领取。',
             bandClose: '点击即标为已看过。',
             dialog: 'Kolex：新的一天开始了（{h}）。你还没领取「{login}」的分类：{lista}。',
-            alertOn: '重置时提醒我（{h}）',
+            alertOn: '重置时提醒我并刷新（{h}）',
             move: '把面板移到另一个角落',
             info: '了解更多',
             fold: '折叠或展开面板',
@@ -567,7 +576,7 @@
             refreshMissing: '未读取：{lista}。打开它们，或在首页或 Quests 中点击 ↻。',
             refreshNoApp: '在这个页面上找不到 Kolex 应用的内存。打开一个分类，进入时面板就会读取。',
             tipSummary: '在有「{login}」的分类中，今天已领取的数量。Kolex 的一天是 {corte} 到 {corte} UTC：即你当地时间的 {h}。',
-            tipAlert: '到了重置时间，如果你在任意标签页中开着 Kolex，面板会用一个对话框、标签页标题上的标记和这里的一条横幅提醒你。如果标签页在后台，对话框会等你回来。打开多个标签页时，对话框只会出现一次。',
+            tipAlert: '到了重置时间，如果你在任意标签页中开着 Kolex，面板会在标签页标题上加一个标记，在这里显示一条横幅，并刷新页面让 Kolex 载入新的任务，然后用一个对话框提醒你。如果你正在使用页面，刷新会等你停下来再进行。如果标签页在后台，对话框会等你回来；打开多个标签页时，它只会出现一次。',
             tipDone: '今天 {h} 已领取：{p}。',
             tipClaim: '可以领取：{p}。点击此行前往该分类；站点会在那里为你提供「Claim Reward」。',
             tipTodo: '自上次重置（{h}）以来未领取。点击此行前往该分类：进入后，站点会为你提供「Claim Reward」。',
@@ -603,8 +612,9 @@
             mRacha: '鼠标悬停在某个分类上，就能看到它的连续登录进度：本周和本月已领取的天数、每项连续登录的奖励，以及你是否还能完成。',
             mRuleta: '转盘的免费抽奖在上一次之后 30 分钟恢复。应用一知道，面板就知道：在转盘加载时（转盘属于 Counter-Strike 分类），以及每次抽奖刚结束时。点击这一行时，面板会先切换到 Counter-Strike，再打开转盘：只有在这个分类下，Kolex 才提供转盘。',
             mAviso: '提醒需要一个打开着的 Kolex 标签页：浏览器脚本无法唤醒已关闭的页面。如果标签页在后台，你会在它的标题上看到标记，对话框会在你回来时弹出。',
+            mRecarga: '到了重置时间，面板会刷新页面，就像你按 F5 一样：不刷新的话，Kolex 会继续显示昨天的任务，因为它的应用把这些任务留在内存里。如果当时刷新不了——因为你正在使用页面，或者电脑处于睡眠状态——它会在能刷新时，刷新所有在重置之前就打开的 Kolex 标签页。这是脚本唯一一件不用你点击就会做的事，并且跟提醒的复选框绑定。为了不打断你正在做的事，标签页可见时，它会等你 20 秒没有点击或打字再刷新；有对话框打开或输入框里有文字时，它绝不会刷新。如果刷新后 Kolex 仍显示前一天的内容，它会在一分钟后再试，最多三次。',
             infoPrivacy: '隐私',
-            infoPrivacyText: '你的设置——面板所在的角落、提醒——以及每个分类最后读取的内容，都只保存在你的浏览器里。脚本不会自己发出请求，也不会碰你的会话：它读取的是 Kolex 本来就会下载的内容，而 ↻ 只是让应用本身重复它的查询。不涉及任何第三方，也不会向脚本作者发送任何内容。',
+            infoPrivacyText: '你的设置——面板所在的角落、提醒——以及每个分类最后读取的内容，都只保存在你的浏览器里。脚本不会自己发出请求，也不会碰你的会话：它读取的是 Kolex 本来就会下载的内容，↻ 只是让应用本身重复它的查询，而在重置时，如果开启了提醒，它会像按 F5 一样刷新页面。不涉及任何第三方，也不会向脚本作者发送任何内容。',
             accept: '确定',
         },
         ar: {
@@ -624,7 +634,7 @@
             bandMany: 'يوم جديد في Kolex: بقي عليك استلام «{login}» في فئات عددها {n}.',
             bandClose: 'اضغط لتأكيد أنك رأيته.',
             dialog: 'بدأ اليوم الجديد في Kolex ({h}). بقي عليك استلام «{login}» في: {lista}.',
-            alertOn: 'نبّهني عند إعادة التعيين ({h})',
+            alertOn: 'نبّهني وأعد التحميل عند إعادة التعيين ({h})',
             move: 'نقل اللوحة إلى زاوية أخرى',
             info: 'معرفة المزيد',
             fold: 'طيّ اللوحة أو توسيعها',
@@ -633,7 +643,7 @@
             refreshMissing: 'لم تُقرأ: {lista}. افتحها، أو اضغط ↻ في الصفحة الرئيسية أو في Quests.',
             refreshNoApp: 'لا أجد ذاكرة تطبيق Kolex في هذه الصفحة. افتح فئة وستقرؤها اللوحة عند دخولك.',
             tipSummary: 'الفئات التي تم فيها استلام «{login}» اليوم، من بين الفئات التي توجد فيها هذه المهمة. يمتد يوم Kolex من {corte} إلى {corte} UTC: أي الساعة {h} بتوقيتك.',
-            tipAlert: 'عند موعد إعادة التعيين، إذا كان Kolex مفتوحًا في أي علامة تبويب، تنبّهك اللوحة بنافذة حوار، وإشارة في عنوان علامة التبويب، وشريط هنا. وإذا كانت علامة التبويب في الخلفية، تنتظر نافذة الحوار حتى تعود. ومع وجود عدة علامات تبويب مفتوحة، لا تظهر نافذة الحوار إلا مرة واحدة.',
+            tipAlert: 'عند موعد إعادة التعيين، إذا كان Kolex مفتوحًا في أي علامة تبويب، تضع اللوحة إشارة في عنوان علامة التبويب وشريطًا هنا، وتعيد تحميل الصفحة ليجلب Kolex المهام الجديدة، ثم تنبّهك بنافذة حوار. وإذا كنت تستخدم الصفحة، تنتظر إعادة التحميل حتى تتركها. وإذا كانت علامة التبويب في الخلفية، تنتظر نافذة الحوار حتى تعود؛ ومع وجود عدة علامات تبويب مفتوحة، لا تظهر إلا مرة واحدة.',
             tipDone: 'تم الاستلام اليوم الساعة {h}: {p}.',
             tipClaim: 'جاهز للاستلام: {p}. اضغط على الصف للانتقال إلى الفئة؛ وهناك يعرض عليك الموقع «Claim Reward».',
             tipTodo: 'لم يتم الاستلام منذ آخر إعادة تعيين ({h}). اضغط على الصف للانتقال إلى الفئة: عند دخولك يعرض عليك الموقع «Claim Reward».',
@@ -669,8 +679,9 @@
             mRacha: 'عند تمرير الفأرة فوق فئة ترى حال سلسلتها: الأيام التي استلمتها هذا الأسبوع وهذا الشهر، وجائزة كل سلسلة، وهل لا يزال بإمكانك إكمالها.',
             mRuleta: 'تعود اللفّة المجانية في عجلة الحظ بعد 30 دقيقة من السابقة. وتعرف اللوحة ذلك بمجرد أن يعرفه التطبيق: عند تحميل عجلة الحظ، وهي تابعة لفئة Counter-Strike، وبعد كل لفّة مباشرةً. وعند الضغط على صفّها، تنتقل اللوحة أولًا إلى Counter-Strike ثم تفتح عجلة الحظ، لأن Kolex لا يعرضها إلا حين تكون هذه الفئة نشطة.',
             mAviso: 'يحتاج التنبيه إلى علامة تبويب مفتوحة على Kolex: لا يستطيع سكربت في المتصفح إيقاظ صفحة مغلقة. وإذا كانت علامة التبويب في الخلفية، فسترى الإشارة في عنوانها وتظهر نافذة الحوار عند عودتك.',
+            mRecarga: 'عند إعادة التعيين، تعيد اللوحة تحميل الصفحة، كما تفعل أنت بالمفتاح F5: فمن دون ذلك سيظل Kolex يعرض مهام الأمس التي يحتفظ بها تطبيقه في الذاكرة. وإن لم تستطع في تلك اللحظة —لأنك تستخدم الصفحة أو لأن الحاسوب كان في وضع السكون—، تعيد تحميل أي علامة تبويب لـ Kolex مفتوحة منذ ما قبل إعادة التعيين بمجرد أن تستطيع. وهذا هو الشيء الوحيد الذي يفعله السكربت دون أن تضغط شيئًا، وهو مرتبط بخانة التنبيه. وحتى لا يقاطعك في منتصف ما تفعله، ينتظر حين تكون علامة التبويب ظاهرة حتى تمضي 20 ثانية دون أن تنقر أو تكتب، ولا يعيد التحميل أبدًا ما دامت نافذة حوار مفتوحة أو في حقلٍ نص مكتوب. وإذا ظل Kolex بعد إعادة التحميل يعرض اليوم السابق، يحاول مجددًا بعد دقيقة، حتى ثلاث مرات.',
             infoPrivacy: 'الخصوصية',
-            infoPrivacyText: 'تُحفظ إعداداتك —زاوية اللوحة، والتنبيه— وآخر ما قُرئ من كل فئة في متصفحك فقط. لا يرسل السكربت طلبات خاصة به ولا يمسّ جلستك: يقرأ ما ينزّله Kolex أصلًا، والزر ↻ لا يفعل سوى أن يطلب من التطبيق نفسه تكرار استعلاماته. لا توجد أطراف ثالثة، ولا يُرسَل أي شيء إلى مؤلف السكربت.',
+            infoPrivacyText: 'تُحفظ إعداداتك —زاوية اللوحة، والتنبيه— وآخر ما قُرئ من كل فئة في متصفحك فقط. لا يرسل السكربت طلبات خاصة به ولا يمسّ جلستك: يقرأ ما ينزّله Kolex أصلًا، والزر ↻ لا يفعل سوى أن يطلب من التطبيق نفسه تكرار استعلاماته، وعند إعادة التعيين، إذا كان التنبيه مفعّلًا، يعيد تحميل الصفحة كما يفعل F5. لا توجد أطراف ثالثة، ولا يُرسَل أي شيء إلى مؤلف السكربت.',
             accept: 'موافق',
         },
         hi: {
@@ -690,7 +701,7 @@
             bandMany: 'Kolex पर नया दिन: आपको अभी {n} श्रेणियों में “{login}” क्लेम करना है।',
             bandClose: 'देखा हुआ मार्क करने के लिए दबाएँ।',
             dialog: 'Kolex: नया दिन शुरू हो गया ({h})। इनमें अभी “{login}” क्लेम करना बाकी है: {lista}।',
-            alertOn: 'रीसेट पर मुझे सूचना दें ({h})',
+            alertOn: 'रीसेट पर मुझे सूचना दें और रीलोड करें ({h})',
             move: 'पैनल को दूसरे कोने में ले जाएँ',
             info: 'और जानें',
             fold: 'पैनल को समेटें या फैलाएँ',
@@ -699,7 +710,7 @@
             refreshMissing: 'नहीं पढ़ी गईं: {lista}। इन्हें खोलें, या होम पेज पर या Quests में ↻ दबाएँ।',
             refreshNoApp: 'इस पेज पर मुझे Kolex ऐप की मेमोरी नहीं मिल रही। कोई श्रेणी खोलें, आपके उसमें जाते ही पैनल उसे पढ़ लेगा।',
             tipSummary: 'आज कितनी श्रेणियों में “{login}” का क्लेम हो चुका है, उन श्रेणियों में से जिनमें यह मिशन है। Kolex का दिन {corte} से {corte} UTC तक चलता है: आपके समय के अनुसार {h}।',
-            tipAlert: 'रीसेट के समय, अगर Kolex किसी टैब में खुला है, तो पैनल आपको एक डायलॉग, टैब के शीर्षक पर एक निशान और यहाँ एक बैनर से सूचना देता है। अगर टैब बैकग्राउंड में है, तो डायलॉग आपके लौटने तक इंतज़ार करता है। कई टैब खुले हों, तब भी डायलॉग सिर्फ़ एक बार दिखता है।',
+            tipAlert: 'रीसेट के समय, अगर Kolex किसी टैब में खुला है, तो पैनल टैब के शीर्षक पर एक निशान और यहाँ एक बैनर लगाता है, पेज रीलोड करता है ताकि Kolex नए मिशन लाए, और फिर एक डायलॉग से आपको सूचना देता है। अगर आप पेज इस्तेमाल कर रहे हैं, तो रीलोड तब तक रुका रहता है जब तक आप उसे छोड़ न दें। अगर टैब बैकग्राउंड में है, तो डायलॉग आपके लौटने तक इंतज़ार करता है; कई टैब खुले हों, तब भी वह सिर्फ़ एक बार दिखता है।',
             tipDone: 'आज {h} पर क्लेम किया गया: {p}।',
             tipClaim: 'क्लेम के लिए तैयार: {p}। श्रेणी पर जाने के लिए पंक्ति दबाएँ; वहाँ साइट आपको “Claim Reward” का विकल्प देती है।',
             tipTodo: 'पिछले रीसेट ({h}) के बाद से क्लेम नहीं किया गया। श्रेणी पर जाने के लिए पंक्ति दबाएँ: वहाँ पहुँचते ही साइट आपको “Claim Reward” का विकल्प देती है।',
@@ -735,8 +746,9 @@
             mRacha: 'किसी श्रेणी पर माउस ले जाने पर आपको उसकी स्ट्रीक का हाल दिखता है: इस हफ़्ते और इस महीने क्लेम किए गए दिन, हर स्ट्रीक का इनाम, और क्या आप उसे अब भी पूरा कर सकते हैं।',
             mRuleta: 'व्हील का फ़्री स्पिन पिछले स्पिन के 30 मिनट बाद लौटता है। ऐप को पता चलते ही पैनल को भी पता चल जाता है: व्हील लोड होने पर, जो Counter-Strike श्रेणी का है, और हर स्पिन के ठीक बाद। उसकी पंक्ति दबाने पर पैनल पहले Counter-Strike पर जाता है और फिर व्हील खोलता है: Kolex व्हील सिर्फ़ तभी दिखाता है जब यही श्रेणी चुनी हो।',
             mAviso: 'सूचना के लिए Kolex का एक टैब खुला होना चाहिए: ब्राउज़र की कोई स्क्रिप्ट बंद पेज को जगा नहीं सकती। अगर टैब बैकग्राउंड में है, तो आपको उसके शीर्षक पर निशान दिखेगा और लौटने पर डायलॉग दिखेगा।',
+            mRecarga: 'रीसेट होते ही पैनल पेज रीलोड करता है, ठीक वैसे ही जैसे आप F5 से करते: इसके बिना Kolex कल के मिशन ही दिखाता रहता, जिन्हें उसका ऐप मेमोरी में रखता है। अगर उस समय यह न हो सके —क्योंकि आप पेज इस्तेमाल कर रहे हैं या कंप्यूटर स्लीप में था—, तो रीसेट से पहले से खुले Kolex के किसी भी टैब को वह मौक़ा मिलते ही रीलोड कर देती है। यही एक काम है जो स्क्रिप्ट आपके कुछ दबाए बिना करती है, और यह सूचना वाले चेकबॉक्स से जुड़ा है। आपका काम बीच में न टूटे, इसलिए टैब दिखाई दे रहा हो तो वह तब तक रुकती है जब तक आप 20 सेकंड तक न क्लिक करें न टाइप करें, और कोई डायलॉग खुला हो या किसी फ़ील्ड में टेक्स्ट लिखा हो तो कभी रीलोड नहीं करती। अगर रीलोड के बाद भी Kolex पिछला दिन दिखाए, तो वह एक मिनट बाद फिर कोशिश करती है, तीन बार तक।',
             infoPrivacy: 'गोपनीयता',
-            infoPrivacyText: 'आपकी सेटिंग —पैनल का कोना, सूचना— और हर श्रेणी से आख़िरी बार पढ़ी गई जानकारी सिर्फ़ आपके ब्राउज़र में सेव होती है। स्क्रिप्ट अपनी ओर से कोई अनुरोध नहीं भेजती और आपके सेशन को नहीं छूती: वह वही पढ़ती है जो Kolex पहले से डाउनलोड करता है, और ↻ बस ऐप से ही कहता है कि वह अपनी क्वेरी दोहराए। कोई तीसरा पक्ष नहीं है, और स्क्रिप्ट के लेखक को कुछ भी नहीं भेजा जाता।',
+            infoPrivacyText: 'आपकी सेटिंग —पैनल का कोना, सूचना— और हर श्रेणी से आख़िरी बार पढ़ी गई जानकारी सिर्फ़ आपके ब्राउज़र में सेव होती है। स्क्रिप्ट अपनी ओर से कोई अनुरोध नहीं भेजती और आपके सेशन को नहीं छूती: वह वही पढ़ती है जो Kolex पहले से डाउनलोड करता है, ↻ बस ऐप से ही कहता है कि वह अपनी क्वेरी दोहराए, और रीसेट पर, सूचना चालू हो तो, वह F5 की तरह पेज रीलोड करती है। कोई तीसरा पक्ष नहीं है, और स्क्रिप्ट के लेखक को कुछ भी नहीं भेजा जाता।',
             accept: 'ठीक है',
         },
         id: {
@@ -756,7 +768,7 @@
             bandMany: 'Hari baru di Kolex: kamu masih harus mengklaim “{login}” di {n} kategori.',
             bandClose: 'Klik untuk menandainya sudah dilihat.',
             dialog: 'Kolex: hari baru sudah dimulai ({h}). Kamu masih harus mengklaim “{login}” di: {lista}.',
-            alertOn: 'Ingatkan aku saat reset ({h})',
+            alertOn: 'Ingatkan aku dan muat ulang saat reset ({h})',
             move: 'Pindahkan panel ke sudut lain',
             info: 'Selengkapnya',
             fold: 'Ciutkan atau luaskan panel',
@@ -765,7 +777,7 @@
             refreshMissing: 'Belum terbaca: {lista}. Buka kategorinya, atau klik ↻ di beranda atau di Quests.',
             refreshNoApp: 'Aku tidak menemukan memori aplikasi Kolex di halaman ini. Buka sebuah kategori, dan panel akan membacanya saat kamu masuk.',
             tipSummary: 'Kategori tempat “{login}” sudah diklaim hari ini, dari semua kategori yang memilikinya. Hari Kolex berlangsung dari {corte} sampai {corte} UTC: pukul {h} di zona waktumu.',
-            tipAlert: 'Saat reset, jika Kolex terbuka di salah satu tab, panel memberitahumu dengan dialog, tanda di judul tab, dan banner di sini. Jika tab-nya ada di latar belakang, dialog menunggu sampai kamu kembali. Jika beberapa tab terbuka, dialog hanya muncul sekali.',
+            tipAlert: 'Saat reset, jika Kolex terbuka di salah satu tab, panel memberi tanda di judul tab dan banner di sini, memuat ulang halaman supaya Kolex mengambil misi yang baru, lalu memberitahumu dengan dialog. Jika kamu sedang memakai halaman, muat ulang menunggu sampai kamu berhenti. Jika tab-nya ada di latar belakang, dialog menunggu sampai kamu kembali; jika beberapa tab terbuka, dialog hanya muncul sekali.',
             tipDone: 'Diklaim hari ini pukul {h}: {p}.',
             tipClaim: 'Siap diklaim: {p}. Klik barisnya untuk ke kategori itu; di sana situs menawarkan “Claim Reward”.',
             tipTodo: 'Belum diklaim sejak reset terakhir ({h}). Klik barisnya untuk ke kategori itu: begitu kamu masuk, situs menawarkan “Claim Reward”.',
@@ -801,8 +813,9 @@
             mRacha: 'Saat kursor diarahkan ke sebuah kategori, kamu bisa melihat perkembangan streak-nya: hari yang sudah diklaim minggu ini dan bulan ini, hadiah tiap streak, dan apakah kamu masih bisa menyelesaikannya.',
             mRuleta: 'Putaran gratis roda keberuntungan kembali 30 menit setelah putaran sebelumnya. Panel tahu begitu aplikasi tahu: saat roda keberuntungan dimuat, yang ada di kategori Counter-Strike, dan tepat setelah setiap putaran. Saat barisnya diklik, panel lebih dulu pindah ke Counter-Strike, lalu membuka roda keberuntungan: Kolex hanya menyediakannya saat kategori itu aktif.',
             mAviso: 'Pengingat ini butuh tab Kolex yang terbuka: skrip browser tidak bisa membangunkan halaman yang sudah ditutup. Jika tab-nya ada di latar belakang, kamu akan melihat tanda di judulnya dan dialog muncul saat kamu kembali.',
+            mRecarga: 'Saat reset, panel memuat ulang halaman, sama seperti yang kamu lakukan dengan F5: tanpa itu, Kolex akan terus menampilkan misi kemarin yang disimpan aplikasinya di memori. Jika saat itu tidak bisa —karena kamu sedang memakai halaman atau komputer sedang tidur—, ia memuat ulang setiap tab Kolex yang sudah terbuka sejak sebelum reset begitu bisa. Ini satu-satunya hal yang dilakukan skrip tanpa kamu menekan apa pun, dan ikut kotak centang pengingat. Supaya tidak memotong apa yang sedang kamu lakukan, saat tab terlihat ia menunggu sampai kamu 20 detik tidak mengeklik atau mengetik, dan tidak pernah memuat ulang saat ada dialog terbuka atau ada teks yang diketik di kolom. Jika setelah dimuat ulang Kolex masih menampilkan hari sebelumnya, ia mencoba lagi semenit kemudian, sampai tiga kali.',
             infoPrivacy: 'Privasi',
-            infoPrivacyText: 'Pengaturanmu —sudut panel, pengingat— dan data terakhir yang dibaca dari tiap kategori hanya disimpan di browsermu. Skrip ini tidak membuat permintaan sendiri dan tidak menyentuh sesimu: ia membaca apa yang sudah diunduh Kolex, dan ↻ hanya meminta aplikasi itu sendiri mengulang permintaannya. Tidak ada pihak ketiga, dan tidak ada yang dikirim ke pembuat skrip.',
+            infoPrivacyText: 'Pengaturanmu —sudut panel, pengingat— dan data terakhir yang dibaca dari tiap kategori hanya disimpan di browsermu. Skrip ini tidak membuat permintaan sendiri dan tidak menyentuh sesimu: ia membaca apa yang sudah diunduh Kolex, ↻ hanya meminta aplikasi itu sendiri mengulang permintaannya, dan saat reset, jika pengingat aktif, ia memuat ulang halaman seperti F5. Tidak ada pihak ketiga, dan tidak ada yang dikirim ke pembuat skrip.',
             accept: 'Oke',
         },
         th: {
@@ -822,7 +835,7 @@
             bandMany: 'วันใหม่ของ Kolex: ยังเหลือ “{login}” ที่ต้องรับใน {n} หมวดหมู่',
             bandClose: 'กดเพื่อรับทราบ',
             dialog: 'Kolex: วันใหม่เริ่มแล้ว ({h}) ยังเหลือ “{login}” ที่ต้องรับใน: {lista}',
-            alertOn: 'แจ้งเตือนเมื่อรีเซ็ต ({h})',
+            alertOn: 'แจ้งเตือนและรีโหลดเมื่อรีเซ็ต ({h})',
             move: 'ย้ายแผงไปมุมอื่น',
             info: 'ดูเพิ่มเติม',
             fold: 'ย่อหรือขยายแผง',
@@ -831,7 +844,7 @@
             refreshMissing: 'ยังไม่ได้อ่าน: {lista} เปิดหมวดหมู่เหล่านั้น หรือกด ↻ ที่หน้าแรกหรือใน Quests',
             refreshNoApp: 'ไม่พบหน่วยความจำของแอป Kolex ในหน้านี้ เปิดหมวดหมู่ใดหมวดหมู่หนึ่ง แล้วแผงจะอ่านเมื่อเข้าไป',
             tipSummary: 'หมวดหมู่ที่รับ “{login}” แล้ววันนี้ จากหมวดหมู่ทั้งหมดที่มีภารกิจนี้ วันของ Kolex นับจาก {corte} ถึง {corte} UTC: คือ {h} ตามเวลาท้องถิ่น',
-            tipAlert: 'เมื่อถึงเวลารีเซ็ต ถ้าเปิด Kolex ไว้ในแท็บใดแท็บหนึ่ง แผงจะแจ้งเตือนด้วยกล่องโต้ตอบ เครื่องหมายบนชื่อแท็บ และแถบแจ้งเตือนตรงนี้ ถ้าแท็บอยู่เบื้องหลัง กล่องโต้ตอบจะรอจนกว่าจะกลับมา ถ้าเปิดไว้หลายแท็บ กล่องโต้ตอบจะขึ้นแค่ครั้งเดียว',
+            tipAlert: 'เมื่อถึงเวลารีเซ็ต ถ้าเปิด Kolex ไว้ในแท็บใดแท็บหนึ่ง แผงจะใส่เครื่องหมายบนชื่อแท็บและแถบแจ้งเตือนตรงนี้ รีโหลดหน้าเพื่อให้ Kolex โหลดภารกิจใหม่ แล้วแจ้งเตือนด้วยกล่องโต้ตอบ ถ้ากำลังใช้งานหน้าอยู่ การรีโหลดจะรอจนกว่าจะหยุดใช้ ถ้าแท็บอยู่เบื้องหลัง กล่องโต้ตอบจะรอจนกว่าจะกลับมา ถ้าเปิดไว้หลายแท็บ จะขึ้นแค่ครั้งเดียว',
             tipDone: 'รับแล้ววันนี้เวลา {h}: {p}',
             tipClaim: 'พร้อมรับ: {p} กดที่แถวเพื่อไปยังหมวดหมู่ ที่นั่นเว็บจะแสดง “Claim Reward” ให้',
             tipTodo: 'ยังไม่ได้รับตั้งแต่รีเซ็ตครั้งล่าสุด ({h}) กดที่แถวเพื่อไปยังหมวดหมู่: พอเข้าไป เว็บจะแสดง “Claim Reward” ให้',
@@ -867,8 +880,9 @@
             mRacha: 'เมื่อชี้เมาส์ที่หมวดหมู่ จะเห็นความคืบหน้าของสตรีค: จำนวนวันที่รับแล้วในสัปดาห์นี้และเดือนนี้ รางวัลของแต่ละสตรีค และยังทำให้ครบได้อีกหรือไม่',
             mRuleta: 'สิทธิ์หมุนวงล้อฟรีจะกลับมาอีกครั้ง 30 นาทีหลังจากครั้งก่อน แผงรู้ทันทีที่แอปรู้: ตอนที่วงล้อโหลด ซึ่งอยู่ในหมวดหมู่ Counter-Strike และทันทีหลังหมุนแต่ละครั้ง เมื่อกดที่แถวนี้ แผงจะสลับไปที่ Counter-Strike ก่อน แล้วจึงเปิดวงล้อ เพราะ Kolex มีวงล้อให้เฉพาะตอนที่เลือกหมวดหมู่นี้อยู่',
             mAviso: 'การแจ้งเตือนต้องมีแท็บ Kolex เปิดอยู่: สคริปต์ของเบราว์เซอร์ปลุกหน้าที่ปิดไปแล้วไม่ได้ ถ้าแท็บอยู่เบื้องหลัง จะเห็นเครื่องหมายที่ชื่อแท็บ และกล่องโต้ตอบจะขึ้นเมื่อกลับมา',
+            mRecarga: 'เมื่อถึงเวลารีเซ็ต แผงจะรีโหลดหน้า เหมือนกับที่กด F5 เอง ถ้าไม่ทำแบบนี้ Kolex จะยังแสดงภารกิจของเมื่อวานที่แอปเก็บไว้ในหน่วยความจำ ถ้าตอนนั้นทำไม่ได้ เพราะกำลังใช้งานหน้าอยู่หรือคอมพิวเตอร์อยู่ในโหมดพัก จะรีโหลดแท็บ Kolex ที่เปิดไว้ตั้งแต่ก่อนรีเซ็ตทันทีที่ทำได้ นี่เป็นสิ่งเดียวที่สคริปต์ทำโดยไม่ต้องกดอะไร และผูกอยู่กับช่องทำเครื่องหมายการแจ้งเตือน เพื่อไม่ให้ขัดจังหวะสิ่งที่กำลังทำ ถ้าแท็บแสดงอยู่ จะรอจนกว่าจะไม่มีการคลิกหรือพิมพ์ 20 วินาที และจะไม่รีโหลดเลยถ้ามีกล่องโต้ตอบเปิดอยู่หรือมีข้อความพิมพ์ค้างในช่อง ถ้ารีโหลดแล้ว Kolex ยังแสดงวันก่อนหน้า จะลองใหม่อีกครั้งในหนึ่งนาที สูงสุดสามครั้ง',
             infoPrivacy: 'ความเป็นส่วนตัว',
-            infoPrivacyText: 'การตั้งค่า —มุมของแผง การแจ้งเตือน— และข้อมูลล่าสุดที่อ่านจากแต่ละหมวดหมู่ จะเก็บไว้ในเบราว์เซอร์นี้เท่านั้น สคริปต์ไม่ส่งคำขอของตัวเองและไม่แตะต้องเซสชันการเข้าสู่ระบบ: อ่านสิ่งที่ Kolex ดาวน์โหลดมาอยู่แล้ว และ ↻ แค่ขอให้ตัวแอปเองส่งคำขอของมันซ้ำ ไม่มีบุคคลที่สาม และไม่มีอะไรถูกส่งไปยังผู้สร้างสคริปต์',
+            infoPrivacyText: 'การตั้งค่า —มุมของแผง การแจ้งเตือน— และข้อมูลล่าสุดที่อ่านจากแต่ละหมวดหมู่ จะเก็บไว้ในเบราว์เซอร์นี้เท่านั้น สคริปต์ไม่ส่งคำขอของตัวเองและไม่แตะต้องเซสชันการเข้าสู่ระบบ: อ่านสิ่งที่ Kolex ดาวน์โหลดมาอยู่แล้ว ↻ แค่ขอให้ตัวแอปเองส่งคำขอของมันซ้ำ และเมื่อรีเซ็ต ถ้าเปิดการแจ้งเตือนไว้ จะรีโหลดหน้าเหมือนกด F5 ไม่มีบุคคลที่สาม และไม่มีอะไรถูกส่งไปยังผู้สร้างสคริปต์',
             accept: 'ตกลง',
         },
     };
@@ -1832,18 +1846,175 @@
         return alertsOn() && recall(DAWN_KEY) === hoy && recall(SEEN_KEY) !== hoy && pendientes(s, v).length > 0;
     }
 
-    // Empezó un día nuevo con esta pestaña abierta. El diálogo, una vez por día
-    // entre todas las pestañas: la primera que llega apunta el día y las demás
-    // ya lo ven apuntado.
+    // Empezó un día nuevo con esta pestaña abierta. La banda y la marca del
+    // título salen en el acto (las pinta pintar() en cuanto el día queda
+    // apuntado); el diálogo, después de recargar, con lo leído de nuevo (ver
+    // «La recarga del reinicio»). Una vez por día entre todas las pestañas: la
+    // primera que llega apunta el día y las demás ya lo ven apuntado.
     function alAmanecer(s, v) {
         if (!alertsOn()) return;
-        const falta = pendientes(s, v);
-        if (!falta.length) return;
+        if (!pendientes(s, v).length) return;
         const hoy = sello(v.inicio);
         const yaAvisado = recall(DAWN_KEY) === hoy;
         store(DAWN_KEY, hoy);
-        if (yaAvisado) return;
+        if (!yaAvisado) _dialogoDebido = hoy;
+    }
+
+    function avisarDiaNuevo() {
+        const s = estado();
+        const v = ventana(Date.now());
+        const falta = pendientes(s, v);
+        if (!alertsOn() || !falta.length) return;
         dialogo(t('dialog', { h: hora(v.inicio), lista: falta.map((id) => nombreDe(s, id)).join(', ') }));
+    }
+
+    // ------------------------------------------------------------------
+    // La recarga del reinicio
+    // ------------------------------------------------------------------
+    // Pedida por el usuario el 2026-12-22: al empezar el día nuevo, recargar
+    // la página para que Kolex traiga las misiones nuevas. Sin recargar, la
+    // app sigue enseñando las de ayer: no vuelve a pedir lo que tiene fresco
+    // en memoria (10 min), así que una categoría abierta poco antes del corte
+    // sale con su Daily Login ya cobrado. La recarga vacía esa memoria: la app
+    // pide de nuevo la categoría en la que estás, y cada una que abras después.
+    //
+    // Va con la casilla del aviso: quien lo apagó no quiere que la pestaña haga
+    // nada a esa hora. Y es lo único que el script hace sin que lo pulses: una
+    // recarga por pestaña y día (tres como mucho, ver abajo), la misma que
+    // harías tú con F5. No reclama ni pide nada por su cuenta.
+    //
+    //   - Cuándo: mientras esta página sea de antes del último reinicio —se
+    //     cargó antes de las 04:00 UTC de hoy—, el aviso esté puesto y falte
+    //     algo por cobrar. Es un estado, no un instante (idea del usuario):
+    //     recarga en el segundo del corte si puede, y si no pudo —estabas
+    //     usando la página, el equipo dormía, el navegador congeló la
+    //     pestaña—, en cuanto pueda, sin plazo. Mientras espera ya están la
+    //     banda y la marca del título.
+    //   - Sin margen tras el corte. Su segundo exacto no se ha visto (a las
+    //     04:01:23 ya se cobraba) y tu reloj puede ir unos segundos por delante
+    //     del de Kolex, pero eso lo cubre la comprobación siguiente; un margen
+    //     solo retrasaría los datos cuando el servidor ya cambió.
+    //   - Si llega antes que el servidor: la página nueva mira lo que trae la
+    //     app y, si es el Daily Login de ayer —el mismo id que había antes del
+    //     corte, o cobrado antes del corte y sin ofrecerse—, recarga otra vez
+    //     al minuto, hasta tres recargas.
+    //   - Sin quitarte lo que estás haciendo: con la pestaña a la vista espera a
+    //     que lleves 20 s sin pulsar ni teclear, y nunca recarga con un diálogo
+    //     abierto (los de Kolex o la ficha del panel) ni con texto escrito en
+    //     un campo.
+    //   - La marca en sessionStorage, que es de esta pestaña y sobrevive a la
+    //     recarga, le dice a la página nueva que la recarga fue nuestra, de qué
+    //     día, cuántas van, qué Daily Login había antes y si debe el diálogo.
+    const RECARGA_KEY = 'kolex-checklist-recarga';   // sessionStorage
+    const RECARGA_REINTENTO_MS = MIN_MS;
+    const RECARGA_MAX = 3;
+    const QUIETO_MS = 20000;
+    const ESPERA_LECTURA_MS = 20000;
+    // Cuándo se cargó esta página: el script corre en document-start.
+    const CARGA_MS = Date.now();
+    let _ultimaActividad = 0;
+    let _dialogoDebido = null;   // el día (su sello) cuyo diálogo debe esta pestaña
+    let _reintento = null;       // { dia, n, desde, ids, debeDialogo }: si la recarga trajo el día de ayer
+    let _sinMarca = false;       // sessionStorage no funciona: no se recarga
+    let _recargando = false;     // ya se pidió: lo que quede de esta página no cuenta
+    let _recargaHecha = null;    // la marca que dejó la página anterior
+
+    // `ids`: los Daily Login de antes del corte que apuntó la recarga
+    // anterior. En la segunda, lo guardado ya es lo que trajo la primera
+    // (leído después del corte) y no se volvería a apuntar.
+    function programarReintento(dia, n, ids, debeDialogo) {
+        _reintento = { dia, n, desde: Date.now() + RECARGA_REINTENTO_MS, ids: ids || {}, debeDialogo };
+        setTimeout(intentarRecarga, RECARGA_REINTENTO_MS + 50);
+    }
+
+    // La recarga que toca ahora, si toca alguna: el reintento programado o,
+    // en una página de antes del reinicio, la primera.
+    function recargaDebida(now) {
+        if (_recargando || _sinMarca || !alertsOn()) return null;
+        const v = ventana(now);
+        const dia = sello(v.inicio);
+        if (_reintento && _reintento.dia !== dia) _reintento = null;
+        if (_reintento) return now >= _reintento.desde ? _reintento : null;
+        if (CARGA_MS >= v.inicio || !pendientes(estado(), v).length) return null;
+        return { dia, n: 1, ids: {}, debeDialogo: _dialogoDebido === dia };
+    }
+
+    function hayCalma() {
+        if (_refrescando) return false;
+        if (!document.hidden && Date.now() - _ultimaActividad < QUIETO_MS) return false;
+        const a = document.activeElement;
+        if (a && a !== document.body && !(_ui && _ui.box.contains(a))) {
+            const campo = a.isContentEditable || a.tagName === 'TEXTAREA'
+                || (a.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|reset|range|color|file|image|hidden)$/i.test(a.type || ''));
+            const texto = a.isContentEditable ? a.textContent : a.value;
+            if (campo && String(texto || '').trim()) return false;
+        }
+        return !Array.from(document.querySelectorAll('[role="dialog"], [role="alertdialog"], [aria-modal="true"]'))
+            .some((d) => d.getClientRects().length > 0);
+    }
+
+    function intentarRecarga() {
+        const now = Date.now();
+        const r = recargaDebida(now);
+        if (!r || !hayCalma()) return;
+        // El Daily Login de cada categoría leído antes del corte: si la página
+        // nueva trae el mismo, el servidor aún no había cambiado de día. Lo
+        // leído después del corte no cuenta, porque puede ser ya el de hoy.
+        const s = estado();
+        const inicio = ventana(now).inicio;
+        const ids = Object.assign({}, r.ids);
+        Object.keys(s.misiones).forEach((id) => {
+            const m = s.misiones[id];
+            if (m && m.login && m.at < inicio) ids[id] = m.login.id;
+        });
+        _reintento = null;
+        try {
+            sessionStorage.setItem(RECARGA_KEY, JSON.stringify({ dia: r.dia, n: r.n, at: now, ids, debeDialogo: r.debeDialogo }));
+        } catch (e) {
+            // Sin la marca, la página nueva no sabría que debe el diálogo ni
+            // cuántas van: no se recarga, y se avisa aquí.
+            _sinMarca = true;
+            if (r.debeDialogo) avisarDiaNuevo();
+            return;
+        }
+        _recargando = true;
+        recargarPagina();
+    }
+
+    function recargarPagina() { location.reload(); }
+
+    // Al arrancar: si la página anterior recargó por el reinicio de hoy, se
+    // comprueba lo que trae la app en cuanto llega, o a los 20 s si no llega.
+    function leerMarcaRecarga() {
+        let r = null;
+        try {
+            r = JSON.parse(sessionStorage.getItem(RECARGA_KEY) || 'null');
+            sessionStorage.removeItem(RECARGA_KEY);
+        } catch (e) { r = null; }
+        if (!r || r.dia !== sello(ventana(Date.now()).inicio)) return;
+        _recargaHecha = r;
+        setTimeout(comprobarRecarga, ESPERA_LECTURA_MS + 50);
+    }
+
+    function comprobarRecarga() {
+        const r = _recargaHecha;
+        if (!r) return;
+        const now = Date.now();
+        const v = ventana(now);
+        if (sello(v.inicio) !== r.dia) { _recargaHecha = null; return; }
+        const s = estado();
+        const leidas = Object.keys(s.misiones).filter((id) => s.misiones[id] && s.misiones[id].at >= r.at);
+        if (!leidas.length && now - r.at < ESPERA_LECTURA_MS) return;
+        _recargaHecha = null;
+        const deAyer = leidas.some((id) => {
+            const L = s.misiones[id].login;
+            return !!L && ((r.ids && r.ids[id] === L.id) || (!L.listo && !!L.hecho && L.hecho < v.inicio));
+        });
+        if (deAyer && r.n < RECARGA_MAX && alertsOn()) {
+            programarReintento(r.dia, r.n + 1, r.ids, r.debeDialogo);
+            return;
+        }
+        if (r.debeDialogo) avisarDiaNuevo();
     }
 
     // ------------------------------------------------------------------
@@ -1974,7 +2145,7 @@
         const h = hora(v.fin);
         [
             [t('infoDescription'), [t('infoDescriptionText')]],
-            [t('infoHow'), [t('mDia', { h }), t('mLectura'), t('mRefresco'), t('mCobro'), t('mRacha'), t('mRuleta'), t('mAviso')]],
+            [t('infoHow'), [t('mDia', { h }), t('mLectura'), t('mRefresco'), t('mCobro'), t('mRacha'), t('mRuleta'), t('mAviso'), t('mRecarga')]],
             [t('infoPrivacy'), [t('infoPrivacyText')]],
         ].forEach(([titulo, parrafos], n) => {
             const hd = el('div', 'kx-modal__h', titulo);
@@ -2421,6 +2592,10 @@
         if (_ui && !document.body.contains(_ui.box)) document.body.appendChild(_ui.box);
         pintar();
         vigilarTitulo();
+        // La recarga del reinicio: lo que trajo la anterior y, si toca, la
+        // siguiente, que espera aquí a que haya calma.
+        comprobarRecarga();
+        intentarRecarga();
     }
 
     // Además del tic de cada 30 s, un temporizador al segundo exacto del
@@ -2450,7 +2625,7 @@
         ui.banda.setAttribute('tabindex', '0');
         ui.recargar.addEventListener('click', alPulsarRecargar);
 
-        _alCambiar = () => { pintar(); };
+        _alCambiar = () => { pintar(); comprobarRecarga(); };
         // Lo que lea otra pestaña también se pinta aquí.
         window.addEventListener('storage', (e) => {
             if (!e.key || /^kolex-checklist-/.test(e.key)) pintar();
@@ -2458,7 +2633,16 @@
         document.addEventListener('visibilitychange', () => {
             soltarDialogoPendiente();
             if (!document.hidden) tic();
+            // Al irte de la pestaña es el mejor momento para la recarga pendiente.
+            else intentarRecarga();
         });
+        // Lo que cuenta como estar usando la página, para que la recarga del
+        // reinicio no te pille a medias. Mover el ratón no cuenta: leyendo
+        // también se mueve.
+        ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((tipo) => {
+            window.addEventListener(tipo, () => { _ultimaActividad = Date.now(); }, { capture: true, passive: true });
+        });
+        leerMarcaRecarga();
         bindTips();
         tic();
         setInterval(tic, 30000);
